@@ -259,24 +259,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 18 × 8
    Infl   Cont  .category estimate lower upper n_obs n_miss
    &lt;fct&gt;  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
- 1 Low    Low   Low          0.490 0.434 0.549  1681      0
- 2 Low    Low   Medium       0.263 0.235 0.286  1681      0
- 3 Low    Low   High         0.247 0.205 0.293  1681      0
- 4 Low    High  Low          0.417 0.376 0.462  1681      0
+ 1 Low    Low   Low          0.490 0.426 0.549  1681      0
+ 2 Low    Low   Medium       0.263 0.237 0.289  1681      0
+ 3 Low    Low   High         0.247 0.205 0.296  1681      0
+ 4 Low    High  Low          0.417 0.373 0.460  1681      0
  5 Low    High  Medium       0.277 0.254 0.299  1681      0
- 6 Low    High  High         0.306 0.268 0.347  1681      0
- 7 Medium Low   Low          0.368 0.321 0.418  1681      0
- 8 Medium Low   Medium       0.281 0.256 0.302  1681      0
- 9 Medium Low   High         0.351 0.306 0.402  1681      0
-10 Medium High  Low          0.286 0.251 0.329  1681      0
-11 Medium High  Medium       0.273 0.249 0.296  1681      0
-12 Medium High  High         0.441 0.396 0.485  1681      0
-13 High   Low   Low          0.225 0.182 0.274  1681      0
-14 High   Low   Medium       0.255 0.229 0.280  1681      0
-15 High   Low   High         0.520 0.457 0.581  1681      0
-16 High   High  Low          0.163 0.128 0.205  1681      0
-17 High   High  Medium       0.220 0.190 0.251  1681      0
-18 High   High  High         0.617 0.552 0.680  1681      0</code></pre>
+ 6 Low    High  High         0.306 0.268 0.350  1681      0
+ 7 Medium Low   Low          0.368 0.319 0.418  1681      0
+ 8 Medium Low   Medium       0.281 0.258 0.303  1681      0
+ 9 Medium Low   High         0.351 0.305 0.401  1681      0
+10 Medium High  Low          0.286 0.249 0.325  1681      0
+11 Medium High  Medium       0.273 0.250 0.296  1681      0
+12 Medium High  High         0.441 0.395 0.484  1681      0
+13 High   Low   Low          0.225 0.180 0.278  1681      0
+14 High   Low   Medium       0.255 0.227 0.281  1681      0
+15 High   Low   High         0.520 0.451 0.584  1681      0
+16 High   High  Low          0.163 0.129 0.207  1681      0
+17 High   High  Medium       0.220 0.190 0.249  1681      0
+18 High   High  High         0.617 0.551 0.676  1681      0</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">contrast_at</span>(fit, <span class="at">treatment =</span> <span class="st">"Infl"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"High"</span>),</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">at =</span> <span class="fu">list</span>(<span class="at">Cont =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"High"</span>)))</span>
@@ -285,12 +285,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 6 × 8
   Cont  .category estimate   lower   upper pr_positive n_obs n_miss
   &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1 Low   Low       -0.265   -0.337  -0.188         0     1681      0
-2 Low   Medium    -0.00839 -0.0347  0.0157        0.24  1681      0
-3 Low   High       0.274    0.192   0.348         1     1681      0
-4 High  Low       -0.254   -0.306  -0.195         0     1681      0
-5 High  Medium    -0.0568  -0.0854 -0.0294        0     1681      0
-6 High  High       0.311    0.231   0.380         1     1681      0</code></pre>
+1 Low   Low       -0.265   -0.333  -0.186        0      1681      0
+2 Low   Medium    -0.00839 -0.0349  0.0150       0.234  1681      0
+3 Low   High       0.274    0.193   0.345        1      1681      0
+4 High  Low       -0.254   -0.311  -0.194        0      1681      0
+5 High  Medium    -0.0568  -0.0866 -0.0298       0      1681      0
+6 High  High       0.311    0.233   0.383        1      1681      0</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -300,9 +300,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 3 × 7
   Infl  .category estimate lower upper n_obs n_miss
   &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1 High  Low          0.169 0.130 0.218  1681      0
-2 High  Medium       0.231 0.197 0.263  1681      0
-3 High  High         0.601 0.522 0.668  1681      0</code></pre>
+1 High  Low          0.169 0.130 0.214  1681      0
+2 High  Medium       0.231 0.198 0.262  1681      0
+3 High  High         0.601 0.529 0.669  1681      0</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
@@ -346,7 +346,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 1 × 6
   estimate lower upper pr_positive n_obs n_miss
      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1     2.88 0.924  4.87       0.999    32      0</code></pre>
+1     2.88 0.918  4.81       0.998    32      0</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
