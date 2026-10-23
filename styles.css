@@ -1,0 +1,12 @@
+/* vrm site styles — tweak as needed */
+.navbar-brand { font-weight: 700; letter-spacing: 0.02em; }
+
+blockquote {
+  border-left: 3px solid #b8c4d0;
+  color: #5b6b7b;
+  font-style: italic;
+}
+
+.vrm-hex { float: right; margin: 0 0 1rem 1.5rem; }
+@media (max-width: 576px) { .vrm-hex { float: none; display: block; margin: 0 auto 1rem; } }
+.navbar-logo { max-height: 36px; }

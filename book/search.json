@@ -1,0 +1,182 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "vrm: Documentation",
+    "section": "",
+    "text": "Preface\n\nPlaceholder: a sentence or two on the purpose of this book and what readers will be able to do after reading it.\n\nThis book documents the vrm package: a general-purpose toolkit for Bayesian and frequentist regression analysis workflows. The chapters move from installation and basic usage through model fitting, posterior prediction and marginal effects, and finally visualization.\n← Back to the vrm home page",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
+    "objectID": "getting-started.html",
+    "href": "getting-started.html",
+    "title": "1  Getting started",
+    "section": "",
+    "text": "1.1 Installation\nlibrary(vrm)",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Getting started</span>"
+    ]
+  },
+  {
+    "objectID": "getting-started.html#installation",
+    "href": "getting-started.html#installation",
+    "title": "1  Getting started",
+    "section": "",
+    "text": "remotes::install_github(\"crweber9874/vrm\")",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Getting started</span>"
+    ]
+  },
+  {
+    "objectID": "getting-started.html#a-minimal-workflow",
+    "href": "getting-started.html#a-minimal-workflow",
+    "title": "1  Getting started",
+    "section": "1.2 A minimal workflow",
+    "text": "1.2 A minimal workflow\n\nPlaceholder: describe the example dataset and what the model below estimates.\n\n\n# MASS::housing: satisfaction of 1,681 tenants in Copenhagen (Madsen 1976;\n# see ?MASS::housing). One row per cell with a Freq count, expanded here to\n# one row per tenant.\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\n\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\nordinal model (lm): Sat ~ Infl * Cont + Type\n  n_obs = 1681, n_miss = 0\n\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"High\"), Cont = c(\"Low\", \"High\")))\npred\n\n# A tibble: 12 × 8\n   Infl  Cont  .category estimate lower upper n_obs n_miss\n   &lt;fct&gt; &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 Low   Low   Low          0.490 0.431 0.550  1681      0\n 2 Low   Low   Medium       0.263 0.237 0.288  1681      0\n 3 Low   Low   High         0.247 0.202 0.296  1681      0\n 4 Low   High  Low          0.417 0.369 0.462  1681      0\n 5 Low   High  Medium       0.277 0.255 0.299  1681      0\n 6 Low   High  High         0.306 0.270 0.350  1681      0\n 7 High  Low   Low          0.225 0.179 0.275  1681      0\n 8 High  Low   Medium       0.255 0.224 0.282  1681      0\n 9 High  Low   High         0.520 0.451 0.591  1681      0\n10 High  High  Low          0.163 0.128 0.208  1681      0\n11 High  High  Medium       0.220 0.188 0.252  1681      0\n12 High  High  High         0.617 0.548 0.680  1681      0\n\n\n\n# Same model, Bayesian\nfit_b &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                   moderator = \"Cont\", controls = \"Type\",\n                   family = \"ordinal\", engine = \"brms\", cores = 4)",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Getting started</span>"
+    ]
+  },
+  {
+    "objectID": "getting-started.html#recoding-helpers",
+    "href": "getting-started.html#recoding-helpers",
+    "title": "1  Getting started",
+    "section": "1.3 Recoding helpers",
+    "text": "1.3 Recoding helpers\n\nPlaceholder: one sentence on the recoding utilities and when to reach for them.\n\n\nzero_one(c(1, 3, 5, 7))             # rescale to [0, 1]\n\n[1] 0.0000000 0.3333333 0.6666667 1.0000000\n\nzero_one(c(2, 4), lo = 1, hi = 5)   # use known scale endpoints\n\n[1] 0.25 0.75",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Getting started</span>"
+    ]
+  },
+  {
+    "objectID": "model-fitting.html",
+    "href": "model-fitting.html",
+    "title": "2  Model fitting",
+    "section": "",
+    "text": "2.1 brms wrappers\nfit_brms_battery() estimates several brms models in one call.\nlibrary(vrm)\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\nfit_b &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                   moderator = \"Cont\", controls = \"Type\",\n                   family = \"ordinal\", engine = \"brms\",\n                   prior = brms::prior(normal(0, 2.5), class = \"b\"),\n                   chains = 4, cores = 4)\ntidy_model(fit_b)",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Model fitting</span>"
+    ]
+  },
+  {
+    "objectID": "model-fitting.html#brms-wrappers",
+    "href": "model-fitting.html#brms-wrappers",
+    "title": "2  Model fitting",
+    "section": "",
+    "text": "family\nengine = \"brms\"\nengine = \"lm\"\n\n\n\n\n\"linear\"\ngaussian()\nstats::lm()\n\n\n\"binary\"\nbernoulli()\nstats::glm(binomial)\n\n\n\"ordinal\"\ncumulative()\nMASS::polr()\n\n\n\"nominal\"\ncategorical()\nnnet::multinom()\n\n\n\"count\"\npoisson()\nstats::glm(poisson)\n\n\n\n\n\n\n\nPlaceholder: describe the shared dv / iv / data interface and any defaults (priors, chains, cores).",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Model fitting</span>"
+    ]
+  },
+  {
+    "objectID": "model-fitting.html#frequentist-alternatives",
+    "href": "model-fitting.html#frequentist-alternatives",
+    "title": "2  Model fitting",
+    "section": "2.2 Frequentist alternatives",
+    "text": "2.2 Frequentist alternatives\n\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\nordinal model (lm): Sat ~ Infl * Cont + Type\n  n_obs = 1681, n_miss = 0\n\ntidy_model(fit)\n\n# A tibble: 10 × 8\n   term                estimate    se    lower   upper        p n_obs n_miss\n   &lt;chr&gt;                  &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 InflMedium            0.517  0.167  0.189    0.844  2.00e- 3  1681      0\n 2 InflHigh              1.23   0.187  0.864    1.60   4.84e-11  1681      0\n 3 ContHigh              0.305  0.157 -0.00224  0.611  5.17e- 2  1681      0\n 4 TypeApartment        -0.572  0.119 -0.806   -0.339  1.57e- 6  1681      0\n 5 TypeAtrium           -0.367  0.155 -0.671   -0.0627 1.81e- 2  1681      0\n 6 TypeTerrace          -1.09   0.152 -1.39    -0.791  7.17e-13  1681      0\n 7 InflMedium:ContHigh   0.0806 0.214 -0.339    0.500  7.06e- 1  1681      0\n 8 InflHigh:ContHigh     0.101  0.253 -0.395    0.598  6.89e- 1  1681      0\n 9 cut:Low|Medium       -0.531  0.147 -0.820   -0.243  3.06e- 4  1681      0\n10 cut:Medium|High       0.656  0.148  0.366    0.945  8.86e- 6  1681      0\n\nfit_probit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                        moderator = \"Cont\", controls = \"Type\",\n                        family = \"ordinal\", link = \"probit\", quiet = TRUE)\n\n\ngg_coef(fit)\n\n\n\n\n\n\n\n\n\nPlaceholder: note when a frequentist fit is appropriate and report n_obs / n_miss alongside estimates.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Model fitting</span>"
+    ]
+  },
+  {
+    "objectID": "posterior-prediction.html",
+    "href": "posterior-prediction.html",
+    "title": "3  Posterior prediction & marginal effects",
+    "section": "",
+    "text": "3.1 Predicted means and marginal effects\nlibrary(vrm)\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"Medium\", \"High\"),\n                                  Cont = c(\"Low\", \"High\")))\npred\n\n# A tibble: 18 × 8\n   Infl   Cont  .category estimate lower upper n_obs n_miss\n   &lt;fct&gt;  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 Low    Low   Low          0.490 0.434 0.549  1681      0\n 2 Low    Low   Medium       0.263 0.235 0.286  1681      0\n 3 Low    Low   High         0.247 0.205 0.293  1681      0\n 4 Low    High  Low          0.417 0.376 0.462  1681      0\n 5 Low    High  Medium       0.277 0.254 0.299  1681      0\n 6 Low    High  High         0.306 0.268 0.347  1681      0\n 7 Medium Low   Low          0.368 0.321 0.418  1681      0\n 8 Medium Low   Medium       0.281 0.256 0.302  1681      0\n 9 Medium Low   High         0.351 0.306 0.402  1681      0\n10 Medium High  Low          0.286 0.251 0.329  1681      0\n11 Medium High  Medium       0.273 0.249 0.296  1681      0\n12 Medium High  High         0.441 0.396 0.485  1681      0\n13 High   Low   Low          0.225 0.182 0.274  1681      0\n14 High   Low   Medium       0.255 0.229 0.280  1681      0\n15 High   Low   High         0.520 0.457 0.581  1681      0\n16 High   High  Low          0.163 0.128 0.205  1681      0\n17 High   High  Medium       0.220 0.190 0.251  1681      0\n18 High   High  High         0.617 0.552 0.680  1681      0\n\neff &lt;- contrast_at(fit, treatment = \"Infl\", values = c(\"Low\", \"High\"),\n                   at = list(Cont = c(\"Low\", \"High\")))\neff\n\n# A tibble: 6 × 8\n  Cont  .category estimate   lower   upper pr_positive n_obs n_miss\n  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 Low   Low       -0.265   -0.337  -0.188         0     1681      0\n2 Low   Medium    -0.00839 -0.0347  0.0157        0.24  1681      0\n3 Low   High       0.274    0.192   0.348         1     1681      0\n4 High  Low       -0.254   -0.306  -0.195         0     1681      0\n5 High  Medium    -0.0568  -0.0854 -0.0294        0     1681      0\n6 High  High       0.311    0.231   0.380         1     1681      0\n# Typical case instead of the sample average\npredict_at(fit, at = list(Infl = \"High\"), average = FALSE)\n\n# A tibble: 3 × 7\n  Infl  .category estimate lower upper n_obs n_miss\n  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 High  Low          0.169 0.130 0.218  1681      0\n2 High  Medium       0.231 0.197 0.263  1681      0\n3 High  High         0.601 0.522 0.668  1681      0",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Posterior prediction & marginal effects</span>"
+    ]
+  },
+  {
+    "objectID": "posterior-prediction.html#predicted-means-and-marginal-effects",
+    "href": "posterior-prediction.html#predicted-means-and-marginal-effects",
+    "title": "3  Posterior prediction & marginal effects",
+    "section": "",
+    "text": "Function\nDescription\n\n\n\n\npredict_at()\nPredicted outcomes at chosen values (average or typical case)\n\n\ncontrast_at()\nChange in the predicted outcome when one variable moves between two values\n\n\n\n\n\n\nPlaceholder: explain what the returned object contains and how to summarize it (point estimate + credible interval).",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Posterior prediction & marginal effects</span>"
+    ]
+  },
+  {
+    "objectID": "posterior-prediction.html#counterfactuals-weighting",
+    "href": "posterior-prediction.html#counterfactuals-weighting",
+    "title": "3  Posterior prediction & marginal effects",
+    "section": "3.2 Counterfactuals & weighting",
+    "text": "3.2 Counterfactuals & weighting\n\n\n\n\n\n\n\nFunction\nDescription\n\n\n\n\npredict_at(), contrast_at()\ng-computation (the default, average = TRUE)\n\n\nps_weight()\nPropensity-score weights (GLM, GBM, random forest)\n\n\n\n\nps &lt;- ps_weight(mtcars, treatment = \"am\", formula = ~ wt + hp, methods = \"glm\")\nfit_w &lt;- fit_model(ps$data, outcome = \"mpg\", treatment = \"am\",\n                   controls = c(\"wt\", \"hp\"), weights = \"wts\")\n\nlinear model (lm): mpg ~ am + wt + hp\n  n_obs = 32, n_miss = 0\n\ncontrast_at(fit_w, treatment = \"am\", values = c(0, 1))\n\n# A tibble: 1 × 6\n  estimate lower upper pr_positive n_obs n_miss\n     &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1     2.88 0.924  4.87       0.999    32      0\n\n\n\nPlaceholder: one sentence on the counterfactual / IPTW workflow.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Posterior prediction & marginal effects</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html",
+    "href": "visualization.html",
+    "title": "4  Visualization",
+    "section": "",
+    "text": "4.1 Plot functions\nlibrary(vrm)\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"High\"), Cont = c(\"Low\", \"High\")))\nplot_sunflower(pred)\n\n\n\n\n\n\n\nplot_sunflower(pred, style = \"lollipop\", flip = TRUE)\nplot_predictions(pred)\n\n\n\n\n\n\n\nplot_contrasts(contrast_at(fit, \"Infl\", c(\"Low\", \"High\"), at = list(Cont = c(\"Low\", \"High\"))))\nfit_lin &lt;- fit_model(mtcars, \"mpg\", treatment = \"wt\", moderator = \"am\", quiet = TRUE)\nplot_predictions(predict_at(fit_lin, at = list(wt = seq(1.5, 5.5, 0.25), am = c(0, 1))),\n                 labs = list(x = \"Weight (1000 lbs)\", y = \"Predicted mpg\", colour = \"Manual\"))",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#plot-functions",
+    "href": "visualization.html#plot-functions",
+    "title": "4  Visualization",
+    "section": "",
+    "text": "Function\nDescription\n\n\n\n\nplot_sunflower()\nPredictions drawn over one dot per observed respondent\n\n\nplot_predictions()\nPredictions with intervals (lines and ribbons, or points)\n\n\nplot_contrasts()\nEffects with intervals and a zero reference line\n\n\ngg_coef()\nCoefficient / forest plots\n\n\ngg_posterior_ridges()\nRidgeline plots of posterior draws\n\n\n\n\n\n\n\n\nPlaceholder: show one figure and describe how to customize it (theme, palette, facets).",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "diagnostics.html",
+    "href": "diagnostics.html",
+    "title": "5  Diagnostics & sensitivity",
+    "section": "",
+    "text": "5.1 Model diagnostics\nfit &lt;- fit_model(mtcars, \"mpg\", treatment = \"am\", controls = c(\"wt\", \"hp\"))\n\nlinear model (lm): mpg ~ am + wt + hp\n  n_obs = 32, n_miss = 0\n\ndx &lt;- diagnose_model(fit)\ndx\n\nn_obs = 32  n_miss = 0 \n\n check               value rule         flag  source                 \n Converged           1.000 must be 1    FALSE optimizer report       \n Max VIF             3.770 &gt; 10         FALSE Fox (2016), ch. 13     \n Max Cook's distance 0.334 &gt; 4/n = 0.12  TRUE Bollen & Jackman (1990)\n\nFlags are rules of thumb, not verdicts. Look at plot(x), decide whether \neach issue matters for your question, and write down why.\n\nplot(dx)\n# Bayesian: R-hat, ESS, divergences, posterior predictive check\ndiagnose_model(fit_model(mtcars, \"mpg\", treatment = \"am\",\n                         controls = c(\"wt\", \"hp\"), engine = \"brms\"))",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Diagnostics & sensitivity</span>"
+    ]
+  },
+  {
+    "objectID": "diagnostics.html#model-diagnostics",
+    "href": "diagnostics.html#model-diagnostics",
+    "title": "5  Diagnostics & sensitivity",
+    "section": "",
+    "text": "Placeholder: what diagnose_model() checks for each engine and how to read a flag.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Diagnostics & sensitivity</span>"
+    ]
+  },
+  {
+    "objectID": "diagnostics.html#specification-curve",
+    "href": "diagnostics.html#specification-curve",
+    "title": "5  Diagnostics & sensitivity",
+    "section": "5.2 Specification curve",
+    "text": "5.2 Specification curve\n\nPlaceholder: what a specification curve shows and why every specification uses the same sample.\n\n\nsc &lt;- spec_curve(mtcars, \"mpg\", treatment = \"am\", controls = c(\"wt\", \"hp\", \"cyl\", \"disp\"))\nplot_spec_curve(sc)",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Diagnostics & sensitivity</span>"
+    ]
+  },
+  {
+    "objectID": "diagnostics.html#omitted-variable-sensitivity",
+    "href": "diagnostics.html#omitted-variable-sensitivity",
+    "title": "5  Diagnostics & sensitivity",
+    "section": "5.3 Omitted-variable sensitivity",
+    "text": "5.3 Omitted-variable sensitivity\n\nPlaceholder: interpret the robustness value (Cinelli & Hazlett 2020) and the benchmark comparison.\n\n\nsensitivity_ovb(fit, treatment = \"am\", benchmark = \"wt\")\n\n# A tibble: 1 × 9\n  term  estimate     t    df partial_r2    rv rv_alpha n_obs n_miss\n  &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;      &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 am        2.08  1.51    28     0.0757 0.248        0    32      0",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Diagnostics & sensitivity</span>"
+    ]
+  },
+  {
+    "objectID": "diagnostics.html#prior-sensitivity",
+    "href": "diagnostics.html#prior-sensitivity",
+    "title": "5  Diagnostics & sensitivity",
+    "section": "5.4 Prior sensitivity",
+    "text": "5.4 Prior sensitivity\n\nPlaceholder: when prior choice matters and how to report it.\n\n\nfit_b &lt;- fit_model(mtcars, \"mpg\", treatment = \"am\", controls = c(\"wt\", \"hp\"),\n                   engine = \"brms\")\nsp &lt;- sensitivity_prior(fit_b, list(\n  tight = brms::prior(normal(0, 1), class = \"b\"),\n  wide  = brms::prior(normal(0, 10), class = \"b\")))\ngg_coef(sp, color = \"prior\")",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Diagnostics & sensitivity</span>"
+    ]
+  }
+]
