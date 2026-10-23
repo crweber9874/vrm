@@ -34,7 +34,7 @@
     "href": "getting-started.html#a-minimal-workflow",
     "title": "1  Getting started",
     "section": "1.2 A minimal workflow",
-    "text": "1.2 A minimal workflow\n\nPlaceholder: describe the example dataset and what the model below estimates.\n\n\n# MASS::housing: satisfaction of 1,681 tenants in Copenhagen (Madsen 1976;\n# see ?MASS::housing). One row per cell with a Freq count, expanded here to\n# one row per tenant.\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\n\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\nordinal model (lm): Sat ~ Infl * Cont + Type\n  n_obs = 1681, n_miss = 0\n\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"High\"), Cont = c(\"Low\", \"High\")))\npred\n\n# A tibble: 12 × 8\n   Infl  Cont  .category estimate lower upper n_obs n_miss\n   &lt;fct&gt; &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 Low   Low   Low          0.490 0.433 0.550  1681      0\n 2 Low   Low   Medium       0.263 0.236 0.287  1681      0\n 3 Low   Low   High         0.247 0.205 0.293  1681      0\n 4 Low   High  Low          0.417 0.374 0.460  1681      0\n 5 Low   High  Medium       0.277 0.253 0.297  1681      0\n 6 Low   High  High         0.306 0.267 0.345  1681      0\n 7 High  Low   Low          0.225 0.184 0.279  1681      0\n 8 High  Low   Medium       0.255 0.226 0.281  1681      0\n 9 High  Low   High         0.520 0.454 0.581  1681      0\n10 High  High  Low          0.163 0.130 0.206  1681      0\n11 High  High  Medium       0.220 0.189 0.251  1681      0\n12 High  High  High         0.617 0.550 0.676  1681      0\n\n\n\n# Same model, Bayesian\nfit_b &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                   moderator = \"Cont\", controls = \"Type\",\n                   family = \"ordinal\", engine = \"brms\", cores = 4)",
+    "text": "1.2 A minimal workflow\n\nPlaceholder: describe the example dataset and what the model below estimates.\n\n\n# MASS::housing: satisfaction of 1,681 tenants in Copenhagen (Madsen 1976;\n# see ?MASS::housing). One row per cell with a Freq count, expanded here to\n# one row per tenant.\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\n\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\nordinal model (lm): Sat ~ Infl * Cont + Type\n  n_obs = 1681, n_miss = 0\n\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"High\"), Cont = c(\"Low\", \"High\")))\npred\n\n# A tibble: 12 × 8\n   Infl  Cont  .category estimate lower upper n_obs n_miss\n   &lt;fct&gt; &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 Low   Low   Low          0.490 0.434 0.547  1681      0\n 2 Low   Low   Medium       0.263 0.237 0.287  1681      0\n 3 Low   Low   High         0.247 0.206 0.295  1681      0\n 4 Low   High  Low          0.417 0.374 0.459  1681      0\n 5 Low   High  Medium       0.277 0.252 0.299  1681      0\n 6 Low   High  High         0.306 0.268 0.346  1681      0\n 7 High  Low   Low          0.225 0.181 0.269  1681      0\n 8 High  Low   Medium       0.255 0.226 0.280  1681      0\n 9 High  Low   High         0.520 0.461 0.582  1681      0\n10 High  High  Low          0.163 0.126 0.204  1681      0\n11 High  High  Medium       0.220 0.189 0.251  1681      0\n12 High  High  High         0.617 0.550 0.680  1681      0\n\n\n\n# Same model, Bayesian\nfit_b &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                   moderator = \"Cont\", controls = \"Type\",\n                   family = \"ordinal\", engine = \"brms\", cores = 4)",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Getting started</span>"
     ]
@@ -84,7 +84,7 @@
     "href": "posterior-prediction.html",
     "title": "3  Posterior prediction & marginal effects",
     "section": "",
-    "text": "3.1 Predicted means and marginal effects\nlibrary(vrm)\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"Medium\", \"High\"),\n                                  Cont = c(\"Low\", \"High\")))\npred\n\n# A tibble: 18 × 8\n   Infl   Cont  .category estimate lower upper n_obs n_miss\n   &lt;fct&gt;  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 Low    Low   Low          0.490 0.426 0.549  1681      0\n 2 Low    Low   Medium       0.263 0.237 0.289  1681      0\n 3 Low    Low   High         0.247 0.205 0.296  1681      0\n 4 Low    High  Low          0.417 0.373 0.460  1681      0\n 5 Low    High  Medium       0.277 0.254 0.299  1681      0\n 6 Low    High  High         0.306 0.268 0.350  1681      0\n 7 Medium Low   Low          0.368 0.319 0.418  1681      0\n 8 Medium Low   Medium       0.281 0.258 0.303  1681      0\n 9 Medium Low   High         0.351 0.305 0.401  1681      0\n10 Medium High  Low          0.286 0.249 0.325  1681      0\n11 Medium High  Medium       0.273 0.250 0.296  1681      0\n12 Medium High  High         0.441 0.395 0.484  1681      0\n13 High   Low   Low          0.225 0.180 0.278  1681      0\n14 High   Low   Medium       0.255 0.227 0.281  1681      0\n15 High   Low   High         0.520 0.451 0.584  1681      0\n16 High   High  Low          0.163 0.129 0.207  1681      0\n17 High   High  Medium       0.220 0.190 0.249  1681      0\n18 High   High  High         0.617 0.551 0.676  1681      0\n\neff &lt;- contrast_at(fit, treatment = \"Infl\", values = c(\"Low\", \"High\"),\n                   at = list(Cont = c(\"Low\", \"High\")))\neff\n\n# A tibble: 6 × 8\n  Cont  .category estimate   lower   upper pr_positive n_obs n_miss\n  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 Low   Low       -0.265   -0.333  -0.186        0      1681      0\n2 Low   Medium    -0.00839 -0.0349  0.0150       0.234  1681      0\n3 Low   High       0.274    0.193   0.345        1      1681      0\n4 High  Low       -0.254   -0.311  -0.194        0      1681      0\n5 High  Medium    -0.0568  -0.0866 -0.0298       0      1681      0\n6 High  High       0.311    0.233   0.383        1      1681      0\n# Typical case instead of the sample average\npredict_at(fit, at = list(Infl = \"High\"), average = FALSE)\n\n# A tibble: 3 × 7\n  Infl  .category estimate lower upper n_obs n_miss\n  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 High  Low          0.169 0.130 0.214  1681      0\n2 High  Medium       0.231 0.198 0.262  1681      0\n3 High  High         0.601 0.529 0.669  1681      0",
+    "text": "3.1 Predicted means and marginal effects\nlibrary(vrm)\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\n\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"Medium\", \"High\"),\n                                  Cont = c(\"Low\", \"High\")))\npred\n\n# A tibble: 18 × 8\n   Infl   Cont  .category estimate lower upper n_obs n_miss\n   &lt;fct&gt;  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n 1 Low    Low   Low          0.490 0.431 0.552  1681      0\n 2 Low    Low   Medium       0.263 0.237 0.285  1681      0\n 3 Low    Low   High         0.247 0.203 0.296  1681      0\n 4 Low    High  Low          0.417 0.373 0.462  1681      0\n 5 Low    High  Medium       0.277 0.254 0.298  1681      0\n 6 Low    High  High         0.306 0.268 0.347  1681      0\n 7 Medium Low   Low          0.368 0.318 0.420  1681      0\n 8 Medium Low   Medium       0.281 0.256 0.300  1681      0\n 9 Medium Low   High         0.351 0.301 0.406  1681      0\n10 Medium High  Low          0.286 0.248 0.329  1681      0\n11 Medium High  Medium       0.273 0.249 0.295  1681      0\n12 Medium High  High         0.441 0.396 0.486  1681      0\n13 High   Low   Low          0.225 0.179 0.271  1681      0\n14 High   Low   Medium       0.255 0.227 0.279  1681      0\n15 High   Low   High         0.520 0.461 0.586  1681      0\n16 High   High  Low          0.163 0.128 0.204  1681      0\n17 High   High  Medium       0.220 0.189 0.252  1681      0\n18 High   High  High         0.617 0.553 0.678  1681      0\n\neff &lt;- contrast_at(fit, treatment = \"Infl\", values = c(\"Low\", \"High\"),\n                   at = list(Cont = c(\"Low\", \"High\")))\neff\n\n# A tibble: 6 × 8\n  Cont  .category estimate   lower   upper pr_positive n_obs n_miss\n  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 Low   Low       -0.265   -0.336  -0.189        0      1681      0\n2 Low   Medium    -0.00839 -0.0332  0.0153       0.245  1681      0\n3 Low   High       0.274    0.195   0.346        1      1681      0\n4 High  Low       -0.254   -0.312  -0.197        0      1681      0\n5 High  Medium    -0.0568  -0.0858 -0.0310       0      1681      0\n6 High  High       0.311    0.237   0.384        1      1681      0\n# Typical case instead of the sample average\npredict_at(fit, at = list(Infl = \"High\"), average = FALSE)\n\n# A tibble: 3 × 7\n  Infl  .category estimate lower upper n_obs n_miss\n  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1 High  Low          0.169 0.132 0.216  1681      0\n2 High  Medium       0.231 0.195 0.264  1681      0\n3 High  High         0.601 0.528 0.670  1681      0",
     "crumbs": [
       "<span class='chapter-number'>3</span>  <span class='chapter-title'>Posterior prediction & marginal effects</span>"
     ]
@@ -104,7 +104,7 @@
     "href": "posterior-prediction.html#counterfactuals-weighting",
     "title": "3  Posterior prediction & marginal effects",
     "section": "3.2 Counterfactuals & weighting",
-    "text": "3.2 Counterfactuals & weighting\n\n\n\n\n\n\n\nFunction\nDescription\n\n\n\n\npredict_at(), contrast_at()\ng-computation (the default, average = TRUE)\n\n\nps_weight()\nPropensity-score weights (GLM, GBM, random forest)\n\n\n\n\nps &lt;- ps_weight(mtcars, treatment = \"am\", formula = ~ wt + hp, methods = \"glm\")\nfit_w &lt;- fit_model(ps$data, outcome = \"mpg\", treatment = \"am\",\n                   controls = c(\"wt\", \"hp\"), weights = \"wts\")\n\nlinear model (lm): mpg ~ am + wt + hp\n  n_obs = 32, n_miss = 0\n\ncontrast_at(fit_w, treatment = \"am\", values = c(0, 1))\n\n# A tibble: 1 × 6\n  estimate lower upper pr_positive n_obs n_miss\n     &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1     2.88 0.918  4.81       0.998    32      0\n\n\n\nPlaceholder: one sentence on the counterfactual / IPTW workflow.",
+    "text": "3.2 Counterfactuals & weighting\n\n\n\n\n\n\n\nFunction\nDescription\n\n\n\n\npredict_at(), contrast_at()\ng-computation (the default, average = TRUE)\n\n\nps_weight()\nPropensity-score weights (GLM, GBM, random forest)\n\n\n\n\nps &lt;- ps_weight(mtcars, treatment = \"am\", formula = ~ wt + hp, methods = \"glm\")\nfit_w &lt;- fit_model(ps$data, outcome = \"mpg\", treatment = \"am\",\n                   controls = c(\"wt\", \"hp\"), weights = \"wts\")\n\nlinear model (lm): mpg ~ am + wt + hp\n  n_obs = 32, n_miss = 0\n\ncontrast_at(fit_w, treatment = \"am\", values = c(0, 1))\n\n# A tibble: 1 × 6\n  estimate lower upper pr_positive n_obs n_miss\n     &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;\n1     2.88 0.892  4.81       0.999    32      0\n\n\n\nPlaceholder: one sentence on the counterfactual / IPTW workflow.",
     "crumbs": [
       "<span class='chapter-number'>3</span>  <span class='chapter-title'>Posterior prediction & marginal effects</span>"
     ]
@@ -114,17 +114,97 @@
     "href": "visualization.html",
     "title": "4  Visualization",
     "section": "",
-    "text": "4.1 Plot functions\nlibrary(vrm)\nhousing &lt;- tidyr::uncount(MASS::housing, Freq)\nfit &lt;- fit_model(housing, outcome = \"Sat\", treatment = \"Infl\",\n                 moderator = \"Cont\", controls = \"Type\", family = \"ordinal\")\npred &lt;- predict_at(fit, at = list(Infl = c(\"Low\", \"High\"), Cont = c(\"Low\", \"High\")))\nplot_sunflower(pred)\n\n\n\n\n\n\n\nplot_sunflower(pred, style = \"lollipop\", flip = TRUE)\nplot_predictions(pred)\n\n\n\n\n\n\n\nplot_contrasts(contrast_at(fit, \"Infl\", c(\"Low\", \"High\"), at = list(Cont = c(\"Low\", \"High\"))))\nfit_lin &lt;- fit_model(mtcars, \"mpg\", treatment = \"wt\", moderator = \"am\", quiet = TRUE)\nplot_predictions(predict_at(fit_lin, at = list(wt = seq(1.5, 5.5, 0.25), am = c(0, 1))),\n                 labs = list(x = \"Weight (1000 lbs)\", y = \"Predicted mpg\", colour = \"Manual\"))",
+    "text": "4.1 Predictions\nEvery plot takes the output of one earlier step (predict_at(), contrast_at(), a fitted model, or the data) and picks sensible defaults. To change a default, pass a column name (x, color, facet) or a label (labs = list(y = \"...\")). Every plot returns a ggplot, so + works, and plot_interactive() turns any of them into a plotly widget. Captions carry n_obs and n_miss.\nhousing is from the MASS package: 1,681 Copenhagen tenants’ satisfaction with their housing (Sat), their perceived influence on management (Infl), contact with other residents (Cont) and housing type (Type) (?MASS::housing; Madsen 1976).\nplot_predictions(pred)\nHow to read it: each point is the average predicted probability of a response, with a 95% interval. Compare points of the same color across panels, or across colors within a panel.\nplot_sunflower(pred)\nHow to read it: the same estimates, each surrounded by one faint dot per respondent in that cell who gave that response. A tight interval over a small flower comes from the model’s assumptions more than from the data in that cell.\nplot_sunflower(pred, style = \"lollipop\", flip = TRUE)",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
     ]
   },
   {
-    "objectID": "visualization.html#plot-functions",
-    "href": "visualization.html#plot-functions",
+    "objectID": "visualization.html#predictions",
+    "href": "visualization.html#predictions",
     "title": "4  Visualization",
     "section": "",
-    "text": "Function\nDescription\n\n\n\n\nplot_sunflower()\nPredictions drawn over one dot per observed respondent\n\n\nplot_predictions()\nPredictions with intervals (lines and ribbons, or points)\n\n\nplot_contrasts()\nEffects with intervals and a zero reference line\n\n\ngg_coef()\nCoefficient / forest plots\n\n\ngg_posterior_ridges()\nRidgeline plots of posterior draws\n\n\n\n\n\n\n\n\nPlaceholder: show one figure and describe how to customize it (theme, palette, facets).",
+    "text": "4.1.1 Response categories\n\nplot_categories(pred)\n\n\n\n\n\n\n\n\nHow to read it: each bar is one cell, split into predicted shares that sum to 100%. Movement between segments shows which responses gain and which lose. The bars show no uncertainty; check it with plot_predictions() or plot_draws() before interpreting a shift.\n\nplot_categories(pred, type = \"dodged\")\n\n\n\n\n\n\n\n\n\n\n4.1.2 Continuous predictors\n\nfit_lin &lt;- fit_model(mtcars, \"mpg\", treatment = \"wt\", moderator = \"am\", quiet = TRUE)\nplot_predictions(predict_at(fit_lin, at = list(wt = seq(1.5, 5.5, 0.25), am = c(0, 1))),\n                 labs = list(x = \"Weight (1000 lbs)\", y = \"Predicted mpg\", colour = \"Manual\"))\n\n\n\n\n\n\n\n\nHow to read it: a line with a ribbon replaces points when x is numeric with more than five values. Where the ribbons overlap, the data cannot separate the groups at that weight. Few cars are both heavy and manual (table(mtcars$am, mtcars$wt &gt; 3.5)), so the right end of the am = 1 line is an extrapolation.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#effects",
+    "href": "visualization.html#effects",
+    "title": "4  Visualization",
+    "section": "4.2 Effects",
+    "text": "4.2 Effects\n\nplot_contrasts(eff)\n\n\n\n\n\n\n\n\nHow to read it: the change in each response probability when Infl moves from Low to High, holding everything else at observed values. The dashed line is no effect. The shifts sum to zero within each panel, because probability that leaves one category goes to another.\n\n4.2.1 Effects across a continuous moderator\n\nfit_int &lt;- fit_model(mtcars, \"mpg\", treatment = \"wt\", moderator = \"hp\", quiet = TRUE)\nplot_contrasts(contrast_at(fit_int, \"wt\", c(2, 3), at = list(hp = seq(60, 330, 10))))\n\n\n\n\n\n\n\n\nHow to read it: the effect of one more ton of weight at each horsepower. The effect is distinguishable from zero only where the ribbon excludes the dashed line. These are pointwise intervals; reading the crossing point as a threshold involves many comparisons (Esarey & Sumner 2018).",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#uncertainty",
+    "href": "visualization.html#uncertainty",
+    "title": "4  Visualization",
+    "section": "4.3 Uncertainty",
+    "text": "4.3 Uncertainty\n\nplot_draws(eff)\n\n\n\n\n\n\n\n\nHow to read it: the whole distribution of draws behind each estimate. The thick bar is the 66% interval, the thin bar the 95% interval. Pr(&gt; 0) is the share of draws above zero. With engine = \"brms\" it is a posterior probability; with engine = \"lm\" it describes the simulated sampling distribution and is not a p-value.\n\nplot_draws(contrast_at(fit_int, \"wt\", c(2, 3), at = list(hp = c(100, 250))),\n           type = \"density\")",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#robustness",
+    "href": "visualization.html#robustness",
+    "title": "4  Visualization",
+    "section": "4.4 Robustness",
+    "text": "4.4 Robustness\n\nplot_compare(list(\n  `Bivariate`     = fit_model(mtcars, \"mpg\", treatment = \"wt\", quiet = TRUE),\n  `+ hp`          = fit_model(mtcars, \"mpg\", treatment = \"wt\", controls = \"hp\", quiet = TRUE),\n  `+ hp, am, cyl` = fit_model(mtcars, \"mpg\", treatment = \"wt\",\n                              controls = c(\"hp\", \"am\", \"cyl\"), quiet = TRUE)\n), terms = c(\"wt\", \"hp\"))\n\n\n\n\n\n\n\n\nHow to read it: one color per model. The legend gives each model’s n_obs. If the samples differ, a change in the estimate mixes the effect of the new controls with the effect of the new sample. For logit, probit and ordinal models, compare contrast_at() results instead of coefficients, because the coefficients are not on a common scale.\n\nsc &lt;- spec_curve(mtcars, \"mpg\", treatment = \"wt\", values = c(2, 3),\n                 controls = c(\"hp\", \"am\", \"cyl\", \"qsec\"))\nplot_spec_curve(sc)\n\n\n\n\n\n\n\n\nHow to read it: every combination of controls, ranked by estimate. The grid below shows which controls each specification includes. A narrow curve means the choice of controls does not matter much (Simonsohn, Simmons & Nelson 2020).\n\ngg_coef(fit_int)",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#panel-data",
+    "href": "visualization.html#panel-data",
+    "title": "4  Visualization",
+    "section": "4.5 Panel data",
+    "text": "4.5 Panel data\n\nset.seed(1)\nwide &lt;- data.frame(id = 1:300, group = rep(c(\"A\", \"B\"), 150))\nfor (t in 1:4) wide[[paste0(\"trust_\", t)]] &lt;- rnorm(300, 0.2 * t * (wide$group == \"B\"))\nlong &lt;- panel_longer(wide, cols = trust_1:trust_4, id = \"id\")\nplot_trajectories(long, \"trust\", group = \"group\")\n\n\n\n\n\n\n\n\nHow to read it: grey lines are 50 randomly drawn units; colored lines are wave means with 95% intervals. Large individual movement around a flat mean is change that the aggregate hides. Simulated data.\n\nsim_wide &lt;- function(n = 800, nt = 4) {\n  ri_x &lt;- rnorm(n); ri_y &lt;- 0.3 * ri_x + rnorm(n)\n  wx &lt;- wy &lt;- matrix(0, n, nt)\n  wx[, 1] &lt;- rnorm(n); wy[, 1] &lt;- rnorm(n)\n  for (t in 2:nt) {\n    wx[, t] &lt;- 0.4 * wx[, t - 1] + rnorm(n, sd = 0.8)\n    wy[, t] &lt;- 0.4 * wy[, t - 1] + 0.25 * wx[, t - 1] + rnorm(n, sd = 0.8)\n  }\n  setNames(data.frame(ri_x + wx, ri_y + wy), c(paste0(\"x_\", 1:nt), paste0(\"y_\", 1:nt)))\n}\nsem &lt;- fit_panel_sem(sim_wide(), vars = c(\"x\", \"y\"), waves = 1:4)\nplot_panel_sem(sem)\n\n\n\n\n\n\n\n\nHow to read it: within-person paths from an RI-CLPM, one color per wave. The data were simulated with x → y = 0.25 and y → x = 0, so the plot should recover a positive x → y path and a y → x path near zero. If the estimates are similar across waves, try constrain = \"lagged\".",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#data",
+    "href": "visualization.html#data",
+    "title": "4  Visualization",
+    "section": "4.6 Data",
+    "text": "4.6 Data\n\nplot_missing(airquality)\n\n\n\n\n\n\n\n\nHow to read it: each row is an observation and dark cells are missing. fit_model() drops every row with a dark cell on a model variable, so a model using Ozone and Solar.R loses the rows missing either one. airquality is New York air quality, May–September 1973 (?datasets::airquality).",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#interactive-plots",
+    "href": "visualization.html#interactive-plots",
+    "title": "4  Visualization",
+    "section": "4.7 Interactive plots",
+    "text": "4.7 Interactive plots\nWrap any plot in plot_interactive(). Hover to read exact estimates and intervals, drag to zoom, double-click to reset, and click a legend entry to hide that group.\n\nplot_interactive(plot_predictions(pred))\n\n\n\n\n\n\nplot_interactive(plot_contrasts(contrast_at(fit_int, \"wt\", c(2, 3),\n                                            at = list(hp = seq(60, 330, 10)))))\n\n\n\n\n\n\nplot_interactive(plot_sunflower(pred))\n\n\n\n\n\n\nplot_interactive(plot_categories(pred))\n\n\n\n\n\n\nplot_interactive(plot_trajectories(long, \"trust\", group = \"group\"))\n\n\n\n\n\nplotly cannot draw ggdist layers or patchwork layouts. Use plot_draws(type = \"density\"), and pass plot_spec_curve() panels one at a time.\n\nplot_interactive(plot_draws(eff, type = \"density\"))",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#customizing",
+    "href": "visualization.html#customizing",
+    "title": "4  Visualization",
+    "section": "4.8 Customizing",
+    "text": "4.8 Customizing\nEvery function returns a ggplot, so standard ggplot2 code applies:\n\nplot_predictions(pred, x = \"Infl\", color = \".category\", facet = \"Cont\",\n                 labs = list(y = \"Pr(response)\", colour = \"Satisfaction\")) +\n  ggplot2::scale_colour_brewer(palette = \"Dark2\") +\n  theme_vrm(base_size = 13, legend_position = \"right\")\n\n\n\n\n\n\n\n\n\nPlaceholder: show one figure and describe how to customize it (theme, palette, facets).",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
+    ]
+  },
+  {
+    "objectID": "visualization.html#references",
+    "href": "visualization.html#references",
+    "title": "4  Visualization",
+    "section": "4.9 References",
+    "text": "4.9 References\n\nEsarey, J., & Sumner, J. L. (2018). Marginal effects in interaction models: Determining and controlling the false positive rate. Comparative Political Studies, 51(9), 1144–1176.\nHamaker, E. L., Kuiper, R. M., & Grasman, R. P. P. P. (2015). A critique of the cross-lagged panel model. Psychological Methods, 20(1), 102–116.\nMadsen, M. (1976). Statistical analysis of multiple contingency tables. Two examples. Scandinavian Journal of Statistics, 3, 97–106.\nSimonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. Nature Human Behaviour, 4, 1208–1214.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Visualization</span>"
     ]
