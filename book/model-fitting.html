@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>2&nbsp; Model fitting – vrm: Documentation</title>
+<title>3&nbsp; Bayesian models – vrm: Documentation</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./posterior-prediction.html" rel="next">
-<link href="./getting-started.html" rel="prev">
+<link href="./frequentist-models.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -78,6 +78,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-27c261d06b905028a18691de25d09dde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -105,6 +107,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
 
 </head>
@@ -118,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./model-fitting.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./model-fitting.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -160,26 +164,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./frequentist-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Frequentist models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./model-fitting.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./posterior-prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./visualization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./diagnostics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
   </div>
 </li>
     </ul>
@@ -192,8 +202,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#brms-wrappers" id="toc-brms-wrappers" class="nav-link active" data-scroll-target="#brms-wrappers"><span class="header-section-number">2.1</span> brms wrappers</a></li>
-  <li><a href="#frequentist-alternatives" id="toc-frequentist-alternatives" class="nav-link" data-scroll-target="#frequentist-alternatives"><span class="header-section-number">2.2</span> Frequentist alternatives</a></li>
+  <li><a href="#brms-wrappers" id="toc-brms-wrappers" class="nav-link active" data-scroll-target="#brms-wrappers"><span class="header-section-number">3.1</span> brms wrappers</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references"><span class="header-section-number">3.2</span> References</a></li>
   </ul>
 </nav>
     </div>
@@ -202,7 +212,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></h1>
+<h1 class="title"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></h1>
 </div>
 
 
@@ -222,108 +232,120 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p><em>Placeholder: a sentence on the modeling philosophy (Bayesian-first, brms wrappers with a consistent interface).</em></p>
 </blockquote>
-<section id="brms-wrappers" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="brms-wrappers"><span class="header-section-number">2.1</span> brms wrappers</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Data: the 2020 CES (same recodes as Getting started)</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(vrm)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ces <span class="ot">&lt;-</span> ces_sample <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">approval =</span> <span class="fu">factor</span>(appr_pres, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="fu">c</span>(<span class="st">"Strongly disapprove"</span>, <span class="st">"Somewhat disapprove"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                        <span class="st">"Somewhat approve"</span>, <span class="st">"Strongly approve"</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">ordered =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">party   =</span> <span class="fu">cut</span>(party_id7, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">7</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Democrat"</span>, <span class="st">"Independent"</span>, <span class="st">"Republican"</span>)),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">college =</span> <span class="fu">factor</span>(education <span class="sc">&gt;=</span> <span class="st">"coll"</span>, <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">c</span>(<span class="st">"No degree"</span>, <span class="st">"College degree"</span>)),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ    =</span> <span class="dv">6</span> <span class="sc">-</span> econ_retro) <span class="sc">|&gt;</span>  <span class="co"># 1 = much worse ... 5 = much better</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">droplevels</span>()                     <span class="co"># e.g. gender "other" is empty before 2022</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="brms-wrappers" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="brms-wrappers"><span class="header-section-number">3.1</span> brms wrappers</h2>
+<p>Setting <code>engine = "bayes"</code> estimates the same families as <a href="./frequentist-models.html">Frequentist models</a> in brms, with the same arguments.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th><code>family</code></th>
-<th><code>engine = "brms"</code></th>
-<th><code>engine = "lm"</code></th>
+<th><code>engine = "bayes"</code> (brms family)</th>
+<th>Reference</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>"linear"</code></td>
 <td><code>gaussian()</code></td>
-<td><code>stats::lm()</code></td>
+<td>Bürkner (2017)</td>
 </tr>
 <tr class="even">
 <td><code>"binary"</code></td>
 <td><code>bernoulli()</code></td>
-<td><code>stats::glm(binomial)</code></td>
+<td>Bürkner (2017)</td>
 </tr>
 <tr class="odd">
 <td><code>"ordinal"</code></td>
 <td><code>cumulative()</code></td>
-<td><code>MASS::polr()</code></td>
+<td>Bürkner &amp; Vuorre (2019)</td>
 </tr>
 <tr class="even">
 <td><code>"nominal"</code></td>
 <td><code>categorical()</code></td>
-<td><code>nnet::multinom()</code></td>
+<td>Bürkner (2017)</td>
 </tr>
 <tr class="odd">
 <td><code>"count"</code></td>
 <td><code>poisson()</code></td>
-<td><code>stats::glm(poisson)</code></td>
+<td>Bürkner (2017)</td>
 </tr>
 </tbody>
 </table>
+<p>brms fits every model in Stan (Carpenter et al.&nbsp;2017).</p>
+<p>In your own work, cite the packages you used: <code>citation("MASS")</code>, <code>citation("nnet")</code>, <code>citation("brms")</code>.</p>
 <p><code>fit_brms_battery()</code> estimates several brms models in one call.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(vrm)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>housing <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">uncount</span>(MASS<span class="sc">::</span>housing, Freq)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fit_b <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(housing, <span class="at">outcome =</span> <span class="st">"Sat"</span>, <span class="at">treatment =</span> <span class="st">"Infl"</span>,</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">moderator =</span> <span class="st">"Cont"</span>, <span class="at">controls =</span> <span class="st">"Type"</span>,</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">family =</span> <span class="st">"ordinal"</span>, <span class="at">engine =</span> <span class="st">"brms"</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fit_b <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ces, <span class="at">outcome =</span> <span class="st">"approval"</span>, <span class="at">treatment =</span> <span class="st">"college"</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">moderator =</span> <span class="st">"party"</span>, <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"age"</span>, <span class="st">"gender"</span>, <span class="st">"race"</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">family =</span> <span class="st">"ordinal"</span>, <span class="at">engine =</span> <span class="st">"bayes"</span>,</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">prior =</span> brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="fl">2.5</span>), <span class="at">class =</span> <span class="st">"b"</span>),</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">cores =</span> <span class="dv">4</span>)</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy_model</span>(fit_b)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Multilevel: respondents nested in states (51 clusters); supply the formula</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fit_mlm <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ces, <span class="at">formula =</span> approval <span class="sc">~</span> college <span class="sc">*</span> party <span class="sc">+</span> age <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> state),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">family =</span> <span class="st">"ordinal"</span>, <span class="at">engine =</span> <span class="st">"bayes"</span>, <span class="at">cores =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <blockquote class="blockquote">
-<p><em>Placeholder: describe the shared <code>dv</code> / <code>iv</code> / <code>data</code> interface and any defaults (priors, chains, cores).</em></p>
+<p><em>Placeholder: describe the shared <code>outcome</code> / <code>treatment</code> / <code>moderator</code> / <code>controls</code> interface and any defaults (priors, chains, cores).</em></p>
 </blockquote>
 </section>
-<section id="frequentist-alternatives" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="frequentist-alternatives"><span class="header-section-number">2.2</span> Frequentist alternatives</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(housing, <span class="at">outcome =</span> <span class="st">"Sat"</span>, <span class="at">treatment =</span> <span class="st">"Infl"</span>,</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">moderator =</span> <span class="st">"Cont"</span>, <span class="at">controls =</span> <span class="st">"Type"</span>, <span class="at">family =</span> <span class="st">"ordinal"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>ordinal model (lm): Sat ~ Infl * Cont + Type
-  n_obs = 1681, n_miss = 0</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy_model</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10 × 8
-   term                estimate    se    lower   upper        p n_obs n_miss
-   &lt;chr&gt;                  &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
- 1 InflMedium            0.517  0.167  0.189    0.844  2.00e- 3  1681      0
- 2 InflHigh              1.23   0.187  0.864    1.60   4.84e-11  1681      0
- 3 ContHigh              0.305  0.157 -0.00224  0.611  5.17e- 2  1681      0
- 4 TypeApartment        -0.572  0.119 -0.806   -0.339  1.57e- 6  1681      0
- 5 TypeAtrium           -0.367  0.155 -0.671   -0.0627 1.81e- 2  1681      0
- 6 TypeTerrace          -1.09   0.152 -1.39    -0.791  7.17e-13  1681      0
- 7 InflMedium:ContHigh   0.0806 0.214 -0.339    0.500  7.06e- 1  1681      0
- 8 InflHigh:ContHigh     0.101  0.253 -0.395    0.598  6.89e- 1  1681      0
- 9 cut:Low|Medium       -0.531  0.147 -0.820   -0.243  3.06e- 4  1681      0
-10 cut:Medium|High       0.656  0.148  0.366    0.945  8.86e- 6  1681      0</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit_probit <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(housing, <span class="at">outcome =</span> <span class="st">"Sat"</span>, <span class="at">treatment =</span> <span class="st">"Infl"</span>,</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">moderator =</span> <span class="st">"Cont"</span>, <span class="at">controls =</span> <span class="st">"Type"</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">family =</span> <span class="st">"ordinal"</span>, <span class="at">link =</span> <span class="st">"probit"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gg_coef</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="model-fitting_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-<blockquote class="blockquote">
-<p><em>Placeholder: note when a frequentist fit is appropriate and report <code>n_obs</code> / <code>n_miss</code> alongside estimates.</em></p>
-</blockquote>
+<section id="references" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="references"><span class="header-section-number">3.2</span> References</h2>
+<ul>
+<li>Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models using Stan. <em>Journal of Statistical Software</em>, 80(1), 1–28. <a href="https://doi.org/10.18637/jss.v080.i01" class="uri">https://doi.org/10.18637/jss.v080.i01</a></li>
+<li>Bürkner, P.-C., &amp; Vuorre, M. (2019). Ordinal regression models in psychology: A tutorial. <em>Advances in Methods and Practices in Psychological Science</em>, 2(1), 77–101. <a href="https://doi.org/10.1177/2515245918823199" class="uri">https://doi.org/10.1177/2515245918823199</a></li>
+<li>Carpenter, B., Gelman, A., Hoffman, M. D., et al.&nbsp;(2017). Stan: A probabilistic programming language. <em>Journal of Statistical Software</em>, 76(1), 1–32. <a href="https://doi.org/10.18637/jss.v076.i01" class="uri">https://doi.org/10.18637/jss.v076.i01</a></li>
+</ul>
 
 
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
 </section>
 
 </main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -726,13 +748,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./getting-started.html" class="pagination-link" aria-label="Getting started">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Getting started</span></span>
+      <a href="./frequentist-models.html" class="pagination-link" aria-label="Frequentist models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Frequentist models</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
       <a href="./posterior-prediction.html" class="pagination-link" aria-label="Posterior prediction &amp; marginal effects">
-        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

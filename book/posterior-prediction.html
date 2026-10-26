@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>3&nbsp; Posterior prediction &amp; marginal effects – vrm: Documentation</title>
+<title>4&nbsp; Posterior prediction &amp; marginal effects – vrm: Documentation</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -78,6 +78,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-27c261d06b905028a18691de25d09dde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -105,6 +107,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
 
 </head>
@@ -118,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./posterior-prediction.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./posterior-prediction.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -160,26 +164,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./frequentist-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Frequentist models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./model-fitting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./posterior-prediction.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./visualization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./diagnostics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
   </div>
 </li>
     </ul>
@@ -192,8 +202,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#predicted-means-and-marginal-effects" id="toc-predicted-means-and-marginal-effects" class="nav-link active" data-scroll-target="#predicted-means-and-marginal-effects"><span class="header-section-number">3.1</span> Predicted means and marginal effects</a></li>
-  <li><a href="#counterfactuals-weighting" id="toc-counterfactuals-weighting" class="nav-link" data-scroll-target="#counterfactuals-weighting"><span class="header-section-number">3.2</span> Counterfactuals &amp; weighting</a></li>
+  <li><a href="#predicted-means-and-marginal-effects" id="toc-predicted-means-and-marginal-effects" class="nav-link active" data-scroll-target="#predicted-means-and-marginal-effects"><span class="header-section-number">4.1</span> Predicted means and marginal effects</a></li>
+  <li><a href="#counterfactuals-weighting" id="toc-counterfactuals-weighting" class="nav-link" data-scroll-target="#counterfactuals-weighting"><span class="header-section-number">4.2</span> Counterfactuals &amp; weighting</a></li>
   </ul>
 </nav>
     </div>
@@ -202,7 +212,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></h1>
+<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></h1>
 </div>
 
 
@@ -222,8 +232,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p><em>Placeholder: a sentence on how vrm turns fitted models into interpretable quantities (predicted means, marginal effects, counterfactuals).</em></p>
 </blockquote>
-<section id="predicted-means-and-marginal-effects" class="level2" data-number="3.1">
-<h2 data-number="3.1" class="anchored" data-anchor-id="predicted-means-and-marginal-effects"><span class="header-section-number">3.1</span> Predicted means and marginal effects</h2>
+<section id="predicted-means-and-marginal-effects" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="predicted-means-and-marginal-effects"><span class="header-section-number">4.1</span> Predicted means and marginal effects</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -247,70 +257,90 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <div class="cell">
+<details class="code-fold">
+<summary>Data: the 2020 CES (same recodes as Getting started)</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(vrm)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>housing <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">uncount</span>(MASS<span class="sc">::</span>housing, Freq)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(housing, <span class="at">outcome =</span> <span class="st">"Sat"</span>, <span class="at">treatment =</span> <span class="st">"Infl"</span>,</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">moderator =</span> <span class="st">"Cont"</span>, <span class="at">controls =</span> <span class="st">"Type"</span>, <span class="at">family =</span> <span class="st">"ordinal"</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict_at</span>(fit, <span class="at">at =</span> <span class="fu">list</span>(<span class="at">Infl =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"Medium"</span>, <span class="st">"High"</span>),</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">Cont =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"High"</span>)))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>pred</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 18 × 8
-   Infl   Cont  .category estimate lower upper n_obs n_miss
-   &lt;fct&gt;  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
- 1 Low    Low   Low          0.490 0.431 0.552  1681      0
- 2 Low    Low   Medium       0.263 0.237 0.285  1681      0
- 3 Low    Low   High         0.247 0.203 0.296  1681      0
- 4 Low    High  Low          0.417 0.373 0.462  1681      0
- 5 Low    High  Medium       0.277 0.254 0.298  1681      0
- 6 Low    High  High         0.306 0.268 0.347  1681      0
- 7 Medium Low   Low          0.368 0.318 0.420  1681      0
- 8 Medium Low   Medium       0.281 0.256 0.300  1681      0
- 9 Medium Low   High         0.351 0.301 0.406  1681      0
-10 Medium High  Low          0.286 0.248 0.329  1681      0
-11 Medium High  Medium       0.273 0.249 0.295  1681      0
-12 Medium High  High         0.441 0.396 0.486  1681      0
-13 High   Low   Low          0.225 0.179 0.271  1681      0
-14 High   Low   Medium       0.255 0.227 0.279  1681      0
-15 High   Low   High         0.520 0.461 0.586  1681      0
-16 High   High  Low          0.163 0.128 0.204  1681      0
-17 High   High  Medium       0.220 0.189 0.252  1681      0
-18 High   High  High         0.617 0.553 0.678  1681      0</code></pre>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ces <span class="ot">&lt;-</span> ces_sample <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">approval =</span> <span class="fu">factor</span>(appr_pres, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="fu">c</span>(<span class="st">"Strongly disapprove"</span>, <span class="st">"Somewhat disapprove"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                        <span class="st">"Somewhat approve"</span>, <span class="st">"Strongly approve"</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">ordered =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">party   =</span> <span class="fu">cut</span>(party_id7, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">7</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Democrat"</span>, <span class="st">"Independent"</span>, <span class="st">"Republican"</span>)),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">college =</span> <span class="fu">factor</span>(education <span class="sc">&gt;=</span> <span class="st">"coll"</span>, <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">c</span>(<span class="st">"No degree"</span>, <span class="st">"College degree"</span>)),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ    =</span> <span class="dv">6</span> <span class="sc">-</span> econ_retro) <span class="sc">|&gt;</span>  <span class="co"># 1 = much worse ... 5 = much better</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">droplevels</span>()                     <span class="co"># e.g. gender "other" is empty before 2022</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">contrast_at</span>(fit, <span class="at">treatment =</span> <span class="st">"Infl"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"High"</span>),</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">at =</span> <span class="fu">list</span>(<span class="at">Cont =</span> <span class="fu">c</span>(<span class="st">"Low"</span>, <span class="st">"High"</span>)))</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>eff</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ces, <span class="at">outcome =</span> <span class="st">"approval"</span>, <span class="at">treatment =</span> <span class="st">"college"</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">moderator =</span> <span class="st">"party"</span>, <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"age"</span>, <span class="st">"gender"</span>, <span class="st">"race"</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">family =</span> <span class="st">"ordinal"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>ordinal model (ml): approval ~ college * party + age + gender + race
+  n_obs = 5662, n_miss = 338</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict_at</span>(fit, <span class="at">at =</span> <span class="fu">list</span>(<span class="at">college =</span> <span class="fu">c</span>(<span class="st">"No degree"</span>, <span class="st">"College degree"</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">party =</span> <span class="fu">c</span>(<span class="st">"Democrat"</span>, <span class="st">"Independent"</span>, <span class="st">"Republican"</span>)))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>pred</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 8
-  Cont  .category estimate   lower   upper pr_positive n_obs n_miss
-  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1 Low   Low       -0.265   -0.336  -0.189        0      1681      0
-2 Low   Medium    -0.00839 -0.0332  0.0153       0.245  1681      0
-3 Low   High       0.274    0.195   0.346        1      1681      0
-4 High  Low       -0.254   -0.312  -0.197        0      1681      0
-5 High  Medium    -0.0568  -0.0858 -0.0310       0      1681      0
-6 High  High       0.311    0.237   0.384        1      1681      0</code></pre>
+<pre><code># A tibble: 24 × 8
+   college   party       .category           estimate  lower  upper n_obs n_miss
+   &lt;fct&gt;     &lt;fct&gt;       &lt;fct&gt;                  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
+ 1 No degree Democrat    Strongly disapprove   0.853  0.834  0.869   5662    338
+ 2 No degree Democrat    Somewhat disapprove   0.0647 0.0571 0.0748  5662    338
+ 3 No degree Democrat    Somewhat approve      0.0606 0.0530 0.0705  5662    338
+ 4 No degree Democrat    Strongly approve      0.0216 0.0181 0.0257  5662    338
+ 5 No degree Independent Strongly disapprove   0.427  0.385  0.465   5662    338
+ 6 No degree Independent Somewhat disapprove   0.161  0.145  0.176   5662    338
+ 7 No degree Independent Somewhat approve      0.263  0.242  0.286   5662    338
+ 8 No degree Independent Strongly approve      0.149  0.129  0.173   5662    338
+ 9 No degree Republican  Strongly disapprove   0.0682 0.0591 0.0778  5662    338
+10 No degree Republican  Somewhat disapprove   0.0552 0.0483 0.0629  5662    338
+# ℹ 14 more rows</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">contrast_at</span>(fit, <span class="at">treatment =</span> <span class="st">"college"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"No degree"</span>, <span class="st">"College degree"</span>),</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">at =</span> <span class="fu">list</span>(<span class="at">party =</span> <span class="fu">c</span>(<span class="st">"Democrat"</span>, <span class="st">"Independent"</span>, <span class="st">"Republican"</span>)))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>eff</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 8
+   party       .category     estimate    lower    upper pr_positive n_obs n_miss
+   &lt;fct&gt;       &lt;fct&gt;            &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
+ 1 Democrat    Strongly dis…  0.0681   0.0444   9.28e-2       1      5662    338
+ 2 Democrat    Somewhat dis… -0.0284  -0.0391  -1.90e-2       0      5662    338
+ 3 Democrat    Somewhat app… -0.0288  -0.0397  -1.85e-2       0      5662    338
+ 4 Democrat    Strongly app… -0.0108  -0.0148  -6.92e-3       0      5662    338
+ 5 Independent Strongly dis…  0.0834   0.0124   1.56e-1       0.984  5662    338
+ 6 Independent Somewhat dis… -0.00501 -0.0132  -2.42e-4       0.019  5662    338
+ 7 Independent Somewhat app… -0.0403  -0.0759  -6.04e-3       0.016  5662    338
+ 8 Independent Strongly app… -0.0380  -0.0696  -5.65e-3       0.016  5662    338
+ 9 Republican  Strongly dis…  0.0242   0.0100   3.86e-2       0.999  5662    338
+10 Republican  Somewhat dis…  0.0160   0.00665  2.53e-2       0.999  5662    338
+11 Republican  Somewhat app…  0.0381   0.0159   5.78e-2       0.999  5662    338
+12 Republican  Strongly app… -0.0783  -0.120   -3.26e-2       0.001  5662    338</code></pre>
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Typical case instead of the sample average</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">predict_at</span>(fit, <span class="at">at =</span> <span class="fu">list</span>(<span class="at">Infl =</span> <span class="st">"High"</span>), <span class="at">average =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Typical case instead of the sample average</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">predict_at</span>(fit, <span class="at">at =</span> <span class="fu">list</span>(<span class="at">college =</span> <span class="st">"College degree"</span>), <span class="at">average =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 7
-  Infl  .category estimate lower upper n_obs n_miss
-  &lt;fct&gt; &lt;fct&gt;        &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1 High  Low          0.169 0.132 0.216  1681      0
-2 High  Medium       0.231 0.195 0.264  1681      0
-3 High  High         0.601 0.528 0.670  1681      0</code></pre>
+<pre><code># A tibble: 4 × 7
+  college        .category           estimate   lower  upper n_obs n_miss
+  &lt;fct&gt;          &lt;fct&gt;                  &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
+1 College degree Strongly disapprove  0.928   0.911   0.940   5662    338
+2 College degree Somewhat disapprove  0.0334  0.0275  0.0414  5662    338
+3 College degree Somewhat approve     0.0289  0.0236  0.0361  5662    338
+4 College degree Strongly approve     0.00982 0.00778 0.0127  5662    338</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
 <p><em>Placeholder: explain what the returned object contains and how to summarize it (point estimate + credible interval).</em></p>
 </blockquote>
 </section>
-<section id="counterfactuals-weighting" class="level2" data-number="3.2">
-<h2 data-number="3.2" class="anchored" data-anchor-id="counterfactuals-weighting"><span class="header-section-number">3.2</span> Counterfactuals &amp; weighting</h2>
+<section id="counterfactuals-weighting" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="counterfactuals-weighting"><span class="header-section-number">4.2</span> Counterfactuals &amp; weighting</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -334,19 +364,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ps <span class="ot">&lt;-</span> <span class="fu">ps_weight</span>(mtcars, <span class="at">treatment =</span> <span class="st">"am"</span>, <span class="at">formula =</span> <span class="sc">~</span> wt <span class="sc">+</span> hp, <span class="at">methods =</span> <span class="st">"glm"</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fit_w <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ps<span class="sc">$</span>data, <span class="at">outcome =</span> <span class="st">"mpg"</span>, <span class="at">treatment =</span> <span class="st">"am"</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"wt"</span>, <span class="st">"hp"</span>), <span class="at">weights =</span> <span class="st">"wts"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ps_weight() needs a 0/1 treatment and complete covariates</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ces_ps <span class="ot">&lt;-</span> ces <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">degree =</span> <span class="fu">as.integer</span>(college <span class="sc">==</span> <span class="st">"College degree"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">drop_na</span>(degree, age, gender, race, faminc)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ps <span class="ot">&lt;-</span> <span class="fu">ps_weight</span>(ces_ps, <span class="at">treatment =</span> <span class="st">"degree"</span>, <span class="at">formula =</span> <span class="sc">~</span> age <span class="sc">+</span> gender <span class="sc">+</span> race <span class="sc">+</span> faminc,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">methods =</span> <span class="st">"glm"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>fit_w <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ps<span class="sc">$</span>data, <span class="at">outcome =</span> <span class="st">"appr_pres"</span>, <span class="at">treatment =</span> <span class="st">"degree"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"age"</span>, <span class="st">"gender"</span>, <span class="st">"race"</span>, <span class="st">"faminc"</span>), <span class="at">weights =</span> <span class="st">"wts"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>linear model (lm): mpg ~ am + wt + hp
-  n_obs = 32, n_miss = 0</code></pre>
+<pre><code>linear model (ml): appr_pres ~ degree + age + gender + race + faminc
+  n_obs = 5281, n_miss = 126</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">contrast_at</span>(fit_w, <span class="at">treatment =</span> <span class="st">"am"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">contrast_at</span>(fit_w, <span class="at">treatment =</span> <span class="st">"degree"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 6
-  estimate lower upper pr_positive n_obs n_miss
-     &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1     2.88 0.892  4.81       0.999    32      0</code></pre>
+  estimate  lower  upper pr_positive n_obs n_miss
+     &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
+1   -0.449 -0.512 -0.379           0  5281    126</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
@@ -354,9 +389,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </blockquote>
 
 
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
 </section>
 
 </main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -759,13 +819,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./model-fitting.html" class="pagination-link" aria-label="Model fitting">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></span>
+      <a href="./model-fitting.html" class="pagination-link" aria-label="Bayesian models">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
       <a href="./visualization.html" class="pagination-link" aria-label="Visualization">
-        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Visualization</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Visualization</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

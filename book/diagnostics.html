@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>5&nbsp; Diagnostics &amp; sensitivity – vrm: Documentation</title>
+<title>6&nbsp; Diagnostics &amp; sensitivity – vrm: Documentation</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -77,6 +77,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-27c261d06b905028a18691de25d09dde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -104,6 +106,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
 
 </head>
@@ -117,7 +121,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./diagnostics.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./diagnostics.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -159,26 +163,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./frequentist-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Frequentist models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./model-fitting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./posterior-prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./visualization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./diagnostics.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
   </div>
 </li>
     </ul>
@@ -191,10 +201,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#model-diagnostics" id="toc-model-diagnostics" class="nav-link active" data-scroll-target="#model-diagnostics"><span class="header-section-number">5.1</span> Model diagnostics</a></li>
-  <li><a href="#specification-curve" id="toc-specification-curve" class="nav-link" data-scroll-target="#specification-curve"><span class="header-section-number">5.2</span> Specification curve</a></li>
-  <li><a href="#omitted-variable-sensitivity" id="toc-omitted-variable-sensitivity" class="nav-link" data-scroll-target="#omitted-variable-sensitivity"><span class="header-section-number">5.3</span> Omitted-variable sensitivity</a></li>
-  <li><a href="#prior-sensitivity" id="toc-prior-sensitivity" class="nav-link" data-scroll-target="#prior-sensitivity"><span class="header-section-number">5.4</span> Prior sensitivity</a></li>
+  <li><a href="#model-diagnostics" id="toc-model-diagnostics" class="nav-link active" data-scroll-target="#model-diagnostics"><span class="header-section-number">6.1</span> Model diagnostics</a></li>
+  <li><a href="#specification-curve" id="toc-specification-curve" class="nav-link" data-scroll-target="#specification-curve"><span class="header-section-number">6.2</span> Specification curve</a></li>
+  <li><a href="#omitted-variable-sensitivity" id="toc-omitted-variable-sensitivity" class="nav-link" data-scroll-target="#omitted-variable-sensitivity"><span class="header-section-number">6.3</span> Omitted-variable sensitivity</a></li>
+  <li><a href="#prior-sensitivity" id="toc-prior-sensitivity" class="nav-link" data-scroll-target="#prior-sensitivity"><span class="header-section-number">6.4</span> Prior sensitivity</a></li>
   </ul>
 </nav>
     </div>
@@ -203,7 +213,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></h1>
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></h1>
 </div>
 
 
@@ -224,28 +234,45 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><em>Placeholder: a sentence on why diagnostics and sensitivity checks are the analyst’s job, and what vrm does (shows evidence, cites the rule of thumb) versus what it leaves to you (the judgement).</em></p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(vrm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Data: the 2020 CES (same recodes as Getting started)</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(vrm)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>ces <span class="ot">&lt;-</span> ces_sample <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">approval =</span> <span class="fu">factor</span>(appr_pres, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="fu">c</span>(<span class="st">"Strongly disapprove"</span>, <span class="st">"Somewhat disapprove"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                        <span class="st">"Somewhat approve"</span>, <span class="st">"Strongly approve"</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">ordered =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">party   =</span> <span class="fu">cut</span>(party_id7, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">7</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Democrat"</span>, <span class="st">"Independent"</span>, <span class="st">"Republican"</span>)),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">college =</span> <span class="fu">factor</span>(education <span class="sc">&gt;=</span> <span class="st">"coll"</span>, <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">c</span>(<span class="st">"No degree"</span>, <span class="st">"College degree"</span>)),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">econ    =</span> <span class="dv">6</span> <span class="sc">-</span> econ_retro) <span class="sc">|&gt;</span>  <span class="co"># 1 = much worse ... 5 = much better</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">droplevels</span>()                     <span class="co"># e.g. gender "other" is empty before 2022</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<section id="model-diagnostics" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="model-diagnostics"><span class="header-section-number">5.1</span> Model diagnostics</h2>
+<section id="model-diagnostics" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="model-diagnostics"><span class="header-section-number">6.1</span> Model diagnostics</h2>
 <blockquote class="blockquote">
 <p><em>Placeholder: what <code>diagnose_model()</code> checks for each engine and how to read a flag.</em></p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(mtcars, <span class="st">"mpg"</span>, <span class="at">treatment =</span> <span class="st">"am"</span>, <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"wt"</span>, <span class="st">"hp"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Approval (1-4, treated as interval) on economic perceptions</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ces, <span class="st">"appr_pres"</span>, <span class="at">treatment =</span> <span class="st">"econ"</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"party_id7"</span>, <span class="st">"ideology5"</span>, <span class="st">"age"</span>, <span class="st">"faminc"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>linear model (lm): mpg ~ am + wt + hp
-  n_obs = 32, n_miss = 0</code></pre>
+<pre><code>linear model (ml): appr_pres ~ econ + party_id7 + ideology5 + age + faminc
+  n_obs = 4789, n_miss = 1211</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dx <span class="ot">&lt;-</span> <span class="fu">diagnose_model</span>(fit)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>dx</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>n_obs = 32  n_miss = 0 
+<pre><code>n_obs = 4789  n_miss = 1211 
 
- check               value rule         flag  source                 
- Converged           1.000 must be 1    FALSE optimizer report       
- Max VIF             3.770 &gt; 10         FALSE Fox (2016), ch. 13     
- Max Cook's distance 0.334 &gt; 4/n = 0.12  TRUE Bollen &amp; Jackman (1990)
+ check               value  rule            flag  source                 
+ Converged           1.0000 must be 1       FALSE optimizer report       
+ Max VIF             2.1100 &gt; 10            FALSE Fox (2016), ch. 13     
+ Max Cook's distance 0.0057 &gt; 4/n = 0.00084  TRUE Bollen &amp; Jackman (1990)
 
 Flags are rules of thumb, not verdicts. Look at plot(x), decide whether 
 each issue matters for your question, and write down why.</code></pre>
@@ -261,18 +288,19 @@ each issue matters for your question, and write down why.</code></pre>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayesian: R-hat, ESS, divergences, posterior predictive check</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diagnose_model</span>(<span class="fu">fit_model</span>(mtcars, <span class="st">"mpg"</span>, <span class="at">treatment =</span> <span class="st">"am"</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"wt"</span>, <span class="st">"hp"</span>), <span class="at">engine =</span> <span class="st">"brms"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diagnose_model</span>(<span class="fu">fit_model</span>(ces, <span class="st">"appr_pres"</span>, <span class="at">treatment =</span> <span class="st">"econ"</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"party_id7"</span>, <span class="st">"ideology5"</span>), <span class="at">engine =</span> <span class="st">"bayes"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="specification-curve" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="specification-curve"><span class="header-section-number">5.2</span> Specification curve</h2>
+<section id="specification-curve" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="specification-curve"><span class="header-section-number">6.2</span> Specification curve</h2>
 <blockquote class="blockquote">
 <p><em>Placeholder: what a specification curve shows and why every specification uses the same sample.</em></p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">spec_curve</span>(mtcars, <span class="st">"mpg"</span>, <span class="at">treatment =</span> <span class="st">"am"</span>, <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"wt"</span>, <span class="st">"hp"</span>, <span class="st">"cyl"</span>, <span class="st">"disp"</span>))</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_spec_curve</span>(sc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">spec_curve</span>(ces, <span class="st">"appr_pres"</span>, <span class="at">treatment =</span> <span class="st">"econ"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>),</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"party_id7"</span>, <span class="st">"ideology5"</span>, <span class="st">"age"</span>, <span class="st">"faminc"</span>))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_spec_curve</span>(sc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -282,29 +310,29 @@ each issue matters for your question, and write down why.</code></pre>
 </div>
 </div>
 </section>
-<section id="omitted-variable-sensitivity" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="omitted-variable-sensitivity"><span class="header-section-number">5.3</span> Omitted-variable sensitivity</h2>
+<section id="omitted-variable-sensitivity" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="omitted-variable-sensitivity"><span class="header-section-number">6.3</span> Omitted-variable sensitivity</h2>
 <blockquote class="blockquote">
 <p><em>Placeholder: interpret the robustness value (Cinelli &amp; Hazlett 2020) and the benchmark comparison.</em></p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sensitivity_ovb</span>(fit, <span class="at">treatment =</span> <span class="st">"am"</span>, <span class="at">benchmark =</span> <span class="st">"wt"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sensitivity_ovb</span>(fit, <span class="at">treatment =</span> <span class="st">"econ"</span>, <span class="at">benchmark =</span> <span class="st">"party_id7"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 9
   term  estimate     t    df partial_r2    rv rv_alpha n_obs n_miss
   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;      &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1 am        2.08  1.51    28     0.0757 0.248        0    32      0</code></pre>
+1 econ     0.324  35.4  4783      0.208 0.397    0.380  4789   1211</code></pre>
 </div>
 </div>
 </section>
-<section id="prior-sensitivity" class="level2" data-number="5.4">
-<h2 data-number="5.4" class="anchored" data-anchor-id="prior-sensitivity"><span class="header-section-number">5.4</span> Prior sensitivity</h2>
+<section id="prior-sensitivity" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="prior-sensitivity"><span class="header-section-number">6.4</span> Prior sensitivity</h2>
 <blockquote class="blockquote">
 <p><em>Placeholder: when prior choice matters and how to report it.</em></p>
 </blockquote>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_b <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(mtcars, <span class="st">"mpg"</span>, <span class="at">treatment =</span> <span class="st">"am"</span>, <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"wt"</span>, <span class="st">"hp"</span>),</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">engine =</span> <span class="st">"brms"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_b <span class="ot">&lt;-</span> <span class="fu">fit_model</span>(ces, <span class="st">"appr_pres"</span>, <span class="at">treatment =</span> <span class="st">"econ"</span>,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">controls =</span> <span class="fu">c</span>(<span class="st">"party_id7"</span>, <span class="st">"ideology5"</span>), <span class="at">engine =</span> <span class="st">"bayes"</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">sensitivity_prior</span>(fit_b, <span class="fu">list</span>(</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">tight =</span> brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">class =</span> <span class="st">"b"</span>),</span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">wide  =</span> brms<span class="sc">::</span><span class="fu">prior</span>(<span class="fu">normal</span>(<span class="dv">0</span>, <span class="dv">10</span>), <span class="at">class =</span> <span class="st">"b"</span>)))</span>
@@ -312,9 +340,34 @@ each issue matters for your question, and write down why.</code></pre>
 </div>
 
 
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
 </section>
 
 </main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -718,7 +771,7 @@ each issue matters for your question, and write down why.</code></pre>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
       <a href="./visualization.html" class="pagination-link" aria-label="Visualization">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Visualization</span></span>
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Visualization</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

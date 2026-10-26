@@ -43,6 +43,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-27c261d06b905028a18691de25d09dde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -70,6 +72,8 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
 
 </head>
@@ -125,26 +129,32 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./frequentist-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Frequentist models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./model-fitting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model fitting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bayesian models</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./posterior-prediction.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Posterior prediction &amp; marginal effects</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./visualization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Visualization</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./diagnostics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Diagnostics &amp; sensitivity</span></span></a>
   </div>
 </li>
     </ul>
@@ -157,7 +167,13 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#preface" id="toc-preface" class="nav-link active" data-scroll-target="#preface">Preface</a></li>
+  <li><a href="#preface" id="toc-preface" class="nav-link active" data-scroll-target="#preface">Preface</a>
+  <ul class="collapse">
+  <li><a href="#motivation" id="toc-motivation" class="nav-link" data-scroll-target="#motivation">Motivation</a>
+  <ul class="collapse">
+  <li><a href="#statement-on-the-use-of-generative-ai" id="toc-statement-on-the-use-of-generative-ai" class="nav-link" data-scroll-target="#statement-on-the-use-of-generative-ai">Statement on the use of generative AI</a></li>
+  </ul></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -167,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">vrm: Documentation</h1>
-<p class="subtitle lead">Visualization, Regression, and Marginal Effects Toolkit</p>
+<p class="subtitle lead">Visualization and Regression Modeling</p>
 </div>
 
 
@@ -195,13 +211,52 @@ ul.task-list li input[type="checkbox"] {
 <blockquote class="blockquote">
 <p><em>Placeholder: a sentence or two on the purpose of this book and what readers will be able to do after reading it.</em></p>
 </blockquote>
-<p>This book documents the <code>vrm</code> package: a general-purpose toolkit for Bayesian and frequentist regression analysis workflows. The chapters move from installation and basic usage through model fitting, posterior prediction and marginal effects, and finally visualization.</p>
+<p>This document describes the <code>vrm</code> package: a general-purpose toolkit for Bayesian and frequentist regression analysis workflows. The chapters progress from installation and basic usage through model fitting, posterior prediction and marginal effects, and finally visualization. To be honest, there’s not a lot “new” in this package. Instead, it’s a combination of existing tools, code, models, etc that I’ve used in my research and teaching over the years – optimized to work in a single package. The goal is to sidestep some of the annoyances with learning and using R, while also not entirely relying on “black box” AI generated solutions. LLMs do a great job writing code, but they don’t seem to care if the code becomes long, duplicated, or inefficient. Let AI “run wild” in a repo to accomplish a complex task, of which you’re familiar. Critique the code.</p>
+<section id="motivation" class="level2">
+<h2 class="anchored" data-anchor-id="motivation">Motivation</h2>
+<p>Before AI and LLMs, my analytic workflow went something like this. Imagine it as a prompt to myself:</p>
+<blockquote class="blockquote">
+<p>Make a repository to analyze ANES data. Don’t start from scratch by perusing a long codebook, identifying the analyzable items, and writing a recode script. Instead, spend an hour or two looking at other examples that use ANES data, and cobble together what is relevant. Only then supplement with new material. Do more searching than thinking. Don’t waste time reinventing the wheel, but do waste inordinate amounts of time finding recyclable material to cobble together a wheel.</p>
+</blockquote>
+<p>Now the workflow leans heavily on “agentic” AI, vibe coding and the like, to build the code. The tired analogy is that the user is an “architect” rather than a “builder.” As effective as this approach is, it is hard to actually teach the material this way. Hence this package: a collection of things I’ve built over the years. Not code found by searching and pasted together, but the models, visualizations and code I keep returning to, refining and recreating, both in teaching statistical methodology and in my own research.</p>
+<section id="statement-on-the-use-of-generative-ai" class="level3">
+<h3 class="anchored" data-anchor-id="statement-on-the-use-of-generative-ai">Statement on the use of generative AI</h3>
+<p>This package was developed with a large language model (LLM) as an agentic coding assistant: Claude Code (Anthropic, Claude Opus 5.5, XX dates), run through the Visual Studio Code extension inside the working repository. I used it to scaffold the project, write boilerplate code, and generate and modify code in the project directory, including the <code>vrm</code> R functions, their unit tests, the documentation, the code chunks in this book, and the VRM Pipeline Shiny app.</p>
+<p>All analysis is conducted in R (version 4.5.2). The code was generated with AI assistance and then reviewed, tested and run by me. Every function is covered by automated tests (<code>testthat</code>), and the code is in the <a href="https://github.com/crweber9874/vrm">repository</a>, where its history is visible.</p>
+<p>I keep code separate from analysis. The research questions, modeling decisions, interpretation of results, and all accompanying text are my own. AI was used to write the R commands that clean and analyze the data, not to interpret output or draw conclusions. The code ran in VS Code but does not depend on it; it runs the same way in RStudio or from the command line. I take full responsibility for the code, the analysis and the conclusions.</p>
 <p><a href="../index.html">← Back to the vrm home page</a></p>
 
 
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
 </section>
 
 </main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../..";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
