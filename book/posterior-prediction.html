@@ -111,6 +111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
 
+<link rel="stylesheet" href="code.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -289,16 +290,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 24 × 8
    college   party       .category           estimate  lower  upper n_obs n_miss
    &lt;fct&gt;     &lt;fct&gt;       &lt;fct&gt;                  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
- 1 No degree Democrat    Strongly disapprove   0.853  0.834  0.869   5662    338
- 2 No degree Democrat    Somewhat disapprove   0.0647 0.0571 0.0748  5662    338
- 3 No degree Democrat    Somewhat approve      0.0606 0.0530 0.0705  5662    338
- 4 No degree Democrat    Strongly approve      0.0216 0.0181 0.0257  5662    338
- 5 No degree Independent Strongly disapprove   0.427  0.385  0.465   5662    338
- 6 No degree Independent Somewhat disapprove   0.161  0.145  0.176   5662    338
- 7 No degree Independent Somewhat approve      0.263  0.242  0.286   5662    338
- 8 No degree Independent Strongly approve      0.149  0.129  0.173   5662    338
- 9 No degree Republican  Strongly disapprove   0.0682 0.0591 0.0778  5662    338
-10 No degree Republican  Somewhat disapprove   0.0552 0.0483 0.0629  5662    338
+ 1 No degree Democrat    Strongly disapprove   0.853  0.835  0.870   5662    338
+ 2 No degree Democrat    Somewhat disapprove   0.0647 0.0560 0.0734  5662    338
+ 3 No degree Democrat    Somewhat approve      0.0606 0.0525 0.0700  5662    338
+ 4 No degree Democrat    Strongly approve      0.0216 0.0183 0.0258  5662    338
+ 5 No degree Independent Strongly disapprove   0.427  0.387  0.465   5662    338
+ 6 No degree Independent Somewhat disapprove   0.161  0.146  0.176   5662    338
+ 7 No degree Independent Somewhat approve      0.263  0.241  0.287   5662    338
+ 8 No degree Independent Strongly approve      0.149  0.129  0.176   5662    338
+ 9 No degree Republican  Strongly disapprove   0.0682 0.0593 0.0783  5662    338
+10 No degree Republican  Somewhat disapprove   0.0552 0.0486 0.0631  5662    338
 # ℹ 14 more rows</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>eff <span class="ot">&lt;-</span> <span class="fu">contrast_at</span>(fit, <span class="at">treatment =</span> <span class="st">"college"</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"No degree"</span>, <span class="st">"College degree"</span>),</span>
@@ -308,18 +309,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 12 × 8
    party       .category     estimate    lower    upper pr_positive n_obs n_miss
    &lt;fct&gt;       &lt;fct&gt;            &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
- 1 Democrat    Strongly dis…  0.0681   0.0444   9.28e-2       1      5662    338
- 2 Democrat    Somewhat dis… -0.0284  -0.0391  -1.90e-2       0      5662    338
- 3 Democrat    Somewhat app… -0.0288  -0.0397  -1.85e-2       0      5662    338
- 4 Democrat    Strongly app… -0.0108  -0.0148  -6.92e-3       0      5662    338
- 5 Independent Strongly dis…  0.0834   0.0124   1.56e-1       0.984  5662    338
- 6 Independent Somewhat dis… -0.00501 -0.0132  -2.42e-4       0.019  5662    338
- 7 Independent Somewhat app… -0.0403  -0.0759  -6.04e-3       0.016  5662    338
- 8 Independent Strongly app… -0.0380  -0.0696  -5.65e-3       0.016  5662    338
- 9 Republican  Strongly dis…  0.0242   0.0100   3.86e-2       0.999  5662    338
-10 Republican  Somewhat dis…  0.0160   0.00665  2.53e-2       0.999  5662    338
-11 Republican  Somewhat app…  0.0381   0.0159   5.78e-2       0.999  5662    338
-12 Republican  Strongly app… -0.0783  -0.120   -3.26e-2       0.001  5662    338</code></pre>
+ 1 Democrat    Strongly dis…  0.0681   0.0429   9.21e-2       1      5662    338
+ 2 Democrat    Somewhat dis… -0.0284  -0.0384  -1.83e-2       0      5662    338
+ 3 Democrat    Somewhat app… -0.0288  -0.0391  -1.82e-2       0      5662    338
+ 4 Democrat    Strongly app… -0.0108  -0.0151  -6.88e-3       0      5662    338
+ 5 Independent Strongly dis…  0.0834   0.0162   1.52e-1       0.989  5662    338
+ 6 Independent Somewhat dis… -0.00501 -0.0122  -3.91e-4       0.015  5662    338
+ 7 Independent Somewhat app… -0.0403  -0.0721  -7.86e-3       0.011  5662    338
+ 8 Independent Strongly app… -0.0380  -0.0693  -7.57e-3       0.011  5662    338
+ 9 Republican  Strongly dis…  0.0242   0.00996  3.95e-2       1      5662    338
+10 Republican  Somewhat dis…  0.0160   0.00670  2.57e-2       1      5662    338
+11 Republican  Somewhat app…  0.0381   0.0163   5.85e-2       1      5662    338
+12 Republican  Strongly app… -0.0783  -0.122   -3.28e-2       0      5662    338</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -329,10 +330,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 4 × 7
   college        .category           estimate   lower  upper n_obs n_miss
   &lt;fct&gt;          &lt;fct&gt;                  &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1 College degree Strongly disapprove  0.928   0.911   0.940   5662    338
-2 College degree Somewhat disapprove  0.0334  0.0275  0.0414  5662    338
-3 College degree Somewhat approve     0.0289  0.0236  0.0361  5662    338
-4 College degree Strongly approve     0.00982 0.00778 0.0127  5662    338</code></pre>
+1 College degree Strongly disapprove  0.928   0.912   0.941   5662    338
+2 College degree Somewhat disapprove  0.0334  0.0270  0.0410  5662    338
+3 College degree Somewhat approve     0.0289  0.0233  0.0362  5662    338
+4 College degree Strongly approve     0.00982 0.00775 0.0126  5662    338</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">
@@ -381,7 +382,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code># A tibble: 1 × 6
   estimate  lower  upper pr_positive n_obs n_miss
      &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;  &lt;int&gt;
-1   -0.449 -0.512 -0.379           0  5281    126</code></pre>
+1   -0.449 -0.522 -0.378           0  5281    126</code></pre>
 </div>
 </div>
 <blockquote class="blockquote">

@@ -1,0 +1,11 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap");
+
+pre, code, kbd, .sourceCode, .cm-editor, .cm-content {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+}
+div.sourceCode pre, pre.sourceCode, .cell-output pre, .cm-editor {
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+p code, li code, td code { font-size: 0.85em; }

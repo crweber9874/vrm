@@ -72,6 +72,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="code.css">
 </head>
 
 <body class="nav-fixed quarto-light">
@@ -1945,7 +1946,7 @@ probit coefficients cannot (they are non-collapsible).
 <tbody>
 <tr class="odd">
 <td><code id="fit">fit</code></td>
-<td><p>A model from <code>fit_model()</code>.</p></td>
+<td><p>A model from <code>fit_model()</code>, or a model fit directly with <code>brms::brm()</code> (gaussian, bernoulli, cumulative, categorical or poisson family; <code>n_miss</code> is then unknown).</p></td>
 </tr>
 <tr class="even">
 <td><code id="treatment">treatment</code></td>
@@ -7479,7 +7480,7 @@ models.
 <tbody>
 <tr class="odd">
 <td><code id="fit">fit</code></td>
-<td><p>A model from <code>fit_model()</code>.</p></td>
+<td><p>A model from <code>fit_model()</code>, or a model fit directly with <code>brms::brm()</code> (gaussian, bernoulli, cumulative, categorical or poisson family; <code>n_miss</code> is then unknown).</p></td>
 </tr>
 <tr class="even">
 <td><code id="at">at</code></td>
@@ -9328,7 +9329,7 @@ results can be stacked and plotted together with <code>gg_coef()</code>.
 <tbody>
 <tr class="odd">
 <td><code id="fit">fit</code></td>
-<td><p>A model from <code>fit_model()</code>.</p></td>
+<td><p>A model from <code>fit_model()</code>, or a brmsfit from <code>brms::brm()</code>.</p></td>
 </tr>
 <tr class="even">
 <td><code id="level">level</code></td>
