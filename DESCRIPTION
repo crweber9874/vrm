@@ -17,6 +17,7 @@ Depends:
     R (>= 4.1.0)
 Imports:
     stats,
+    utils,
     dplyr,
     tidyr,
     ggplot2,
@@ -32,13 +33,21 @@ Suggests:
     vayr,
     lavaan,
     ggridges,
+    ggdist,
+    plotly,
     ggExtra,
     patchwork,
     cowplot,
     gt,
+    haven,
+    httr2,
+    jsonlite,
     gbm,
     randomForest,
+    readxl,
     mice,
+    nnet,
+    openssl,
     shiny,
     bslib,
     DT,
@@ -51,3 +60,4 @@ Suggests:
     testthat (>= 3.0.0)
 URL: https://github.com/chrisweber/vrm
 BugReports: https://github.com/chrisweber/vrm/issues
+LazyData: true

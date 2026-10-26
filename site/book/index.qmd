@@ -3,9 +3,52 @@
 > _Placeholder: a sentence or two on the purpose of this book and what readers
 > will be able to do after reading it._
 
-This book documents the `vrm` package: a general-purpose toolkit for Bayesian
-and frequentist regression analysis workflows. The chapters move from
+This document describes the `vrm` package: a general-purpose toolkit for Bayesian and frequentist regression analysis workflows. The chapters progress from
 installation and basic usage through model fitting, posterior prediction and
-marginal effects, and finally visualization.
+marginal effects, and finally visualization. To be honest, there's not a lot "new" in this package. Instead, it's a combination of existing tools, code, models, etc that I've used in my research and teaching over the years -- optimized to work in a single package. The goal is to sidestep some of the annoyances with learning and using R, while also not entirely relying on "black box" AI generated solutions. LLMs do a great job writing code, but they don't seem to care if the code becomes long, duplicated, or inefficient. Let AI "run wild" in a repo to accomplish a complex task, of which you're familiar. Critique the code.
+
+## Motivation
+
+Before AI and LLMs, my analytic workflow went something like this. Imagine it
+as a prompt to myself:
+
+> Make a repository to analyze ANES data. Don't start from scratch by
+> perusing a long codebook, identifying the analyzable items, and writing a
+> recode script. Instead, spend an hour or two (probably more) looking at other
+> examples that use ANES data, and cobble together what is relevant. Only then
+> supplement with new material. Do more searching than thinking. Don't waste
+> time reinventing the wheel -- you know what a wheel looks like -- but do waste
+> inordinate amounts of time finding recyclable material to cobble together a
+> wheel. Stitch it all together; a frankenstein wheel.
+
+Now the workflow leans heavily on "agentic" AI, vibe coding and the like, to
+build the code. The tired analogy is that the user is an "architect" rather
+than a "builder." As effective as this approach is, it is hard to actually
+teach the material this way. Hence this package: a collection of things I've
+built over the years. Not code found by searching and pasted together, but the
+models, visualizations and code I keep returning to, refining and recreating,
+both in teaching statistical methodology and in my own research.
+
+### Statement on the use of generative AI
+
+This package was developed with a large language model (LLM) as an agentic
+coding assistant: Claude Code (Anthropic, Claude Opus 5.5, XX dates), run
+through the Visual Studio Code extension inside the working repository. I used
+it to scaffold the project, write boilerplate code, and generate and modify
+code in the project directory, including the `vrm` R functions, their unit
+tests, the documentation, the code chunks in this book, and the VRM Pipeline
+Shiny app.
+
+All analysis is conducted in R (version 4.5.2). The code was generated with AI
+assistance and then reviewed, tested and run by me. Every function is covered
+by automated tests (`testthat`), and the code is in the
+[repository](https://github.com/crweber9874/vrm), where its history is visible.
+
+I keep code separate from analysis. The research questions, modeling
+decisions, interpretation of results, and all accompanying text are my own. AI
+was used to write the R commands that clean and analyze the data, not to
+interpret output or draw conclusions. The code ran in VS Code but does not
+depend on it; it runs the same way in RStudio or from the command line. I take
+full responsibility for the code, the analysis and the conclusions.
 
 [← Back to the vrm home page](../index.html)

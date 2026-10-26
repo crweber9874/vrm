@@ -1,21 +1,26 @@
 project:
   type: book
   output-dir: ../_site/book
+  resources:
+    - webr/
 
 book:
   title: "vrm: Documentation"
-  subtitle: "Visualization, Regression, and Marginal Effects Toolkit"
+  subtitle: "Visualization and Regression Modeling"
   author: "Christopher Weber"
   search: true
   repo-url: https://github.com/crweber9874/vrm
   chapters:
     - index.qmd
     - getting-started.qmd
+    - frequentist-models.qmd
     - model-fitting.qmd
     - posterior-prediction.qmd
     - visualization.qmd
+    - diagnostics.qmd
 
 format:
-  html:
+  live-html:
     theme: cosmo
     toc: true
+    css: code.css

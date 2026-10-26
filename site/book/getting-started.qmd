@@ -5,7 +5,11 @@
 ## Installation
 
 ```r
-devtools::install_github("crweber9874/vrm")
+remotes::install_github("crweber9874/vrm")
+```
+
+```{r}
+#| message: false
 library(vrm)
 ```
 
@@ -13,15 +17,95 @@ library(vrm)
 
 > _Placeholder: describe the example dataset and what the model below estimates._
 
-```r
-fit   <- brms.ordinal(dv = "y", iv = "x * group", data = mydata, cores = 4)
-preds <- posterior_means(fit, iv_name = "x", moderator = "group", data = mydata)
+`ces_sample` ships with vrm: 6,000 respondents per even year, 2008–2024,
+from the Cumulative CES Common Content (Kuriwaki 2025, CC0; see `?ces_sample`).
+The book uses the 2020 wave, fielded under President Trump.
+
+```{r}
+names(ces_sample)
+```
+
+```{r}
+dplyr::glimpse(ces_sample)
+```
+
+```{r}
+dplyr::count(ces_sample, year, president)
+```
+
+```{r}
+# Share missing per column
+ces_sample |>
+  dplyr::summarise(dplyr::across(dplyr::everything(), \(x) mean(is.na(x)))) |>
+  tidyr::pivot_longer(dplyr::everything(), names_to = "variable", values_to = "p_miss") |>
+  dplyr::filter(p_miss > 0) |>
+  dplyr::arrange(dplyr::desc(p_miss))
+```
+
+```{r}
+# Multilevel structure: respondents per state-year cluster
+ces_sample |>
+  dplyr::count(state_year) |>
+  dplyr::summarise(clusters = dplyr::n(), min = min(n), median = median(n), max = max(n))
+```
+
+```{r}
+# Weighted presidential approval by party, every year
+ces_sample |>
+  dplyr::filter(!is.na(appr_pres), !is.na(party_id7)) |>
+  dplyr::mutate(party = cut(party_id7, c(0, 3, 4, 7), c("Dem", "Ind", "Rep"))) |>
+  dplyr::summarise(approve = stats::weighted.mean(appr_pres >= 3, weight),
+                   .by = c(year, president, party)) |>
+  tidyr::pivot_wider(names_from = party, values_from = approve, names_sort = TRUE)
+```
+
+```{r}
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>  # 1 = much worse ... 5 = much better
+  droplevels()                     # e.g. gender "other" is empty before 2022
+# Leaners count as partisans (party_id7 1-3 Democrat, 5-7 Republican).
+# Codings: ?ces_sample. Approval: 1 = strongly disapprove ... 4 = strongly approve.
+```
+
+```{r}
+fit <- fit_model(ces, outcome = "approval", treatment = "college",
+                 moderator = "party", controls = c("age", "gender", "race"),
+                 family = "ordinal")
+pred <- predict_at(fit, at = list(college = c("No degree", "College degree"),
+                                  party = c("Democrat", "Independent", "Republican")))
+pred
+```
+
+```{r}
+#| eval: false
+# Population estimates: add weights = "weight". With engine = "ml" these are
+# precision weights, so standard errors are not design-based (see the survey package).
+fit_w <- fit_model(ces, outcome = "approval", treatment = "college", moderator = "party",
+                   family = "ordinal", weights = "weight")
+```
+
+```{r}
+#| eval: false
+# Same model, Bayesian
+fit_b <- fit_model(ces, outcome = "approval", treatment = "college",
+                   moderator = "party", controls = c("age", "gender", "race"),
+                   family = "ordinal", engine = "bayes", cores = 4)
 ```
 
 ## Recoding helpers
 
 > _Placeholder: one sentence on the recoding utilities and when to reach for them._
 
-```r
-mydata$x01 <- zero_one(mydata$x)   # rescale to [0, 1]
+```{r}
+zero_one(c(1, 3, 5, 7))             # rescale to [0, 1]
+zero_one(c(2, 4), lo = 1, hi = 5)   # use known scale endpoints
 ```

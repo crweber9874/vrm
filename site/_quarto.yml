@@ -1,20 +1,30 @@
 project:
   type: website
   output-dir: _site
+  resources:
+    - vrm_hex.png
+    - favicon.png
   render:
     - "*.qmd"
     - "!book/"
 
 website:
   title: "vrm"
-  description: "Visualization, Regression, and Marginal Effects Toolkit"
+  description: "Visualization and Regression Modeling"
+  favicon: favicon.png
+  site-url: https://crweber9874.github.io/vrm/
   navbar:
     background: dark
+    logo: vrm_hex.png
     left:
       - href: index.qmd
         text: Home
       - href: book/index.html
         text: Documentation (Book)
+      - href: reference.qmd
+        text: Reference
+      - href: about.qmd
+        text: About
     right:
       - icon: github
         href: https://github.com/crweber9874/vrm
@@ -23,5 +33,5 @@ website:
 format:
   html:
     theme: cosmo
-    css: styles.css
+    css: [styles.css, code.css]
     toc: true
