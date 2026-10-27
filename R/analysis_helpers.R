@@ -18,6 +18,7 @@
 #' @param chains Number of MCMC chains. Default 3.
 #' @param iter Total iterations per chain. Default 2000.
 #' @param control List of Stan control parameters.
+#' @param seed Seed passed to \code{brms::brm()}. Default 1234.
 #' @return A named list of \code{brmsfit} objects.
 #' @export
 fit_brms_battery <- function(data,
@@ -30,7 +31,8 @@ fit_brms_battery <- function(data,
                                     cores = 10,
                                     chains = 3,
                                     iter = 2000,
-                                    control = list(max_treedepth = 15)) {
+                                    control = list(max_treedepth = 15),
+                                    seed = 1234) {
   combs <- tidyr::expand_grid(
     item = items,
     family = names(families),
@@ -65,12 +67,80 @@ fit_brms_battery <- function(data,
       chains = chains,
       iter = iter,
       control = control,
+      seed = seed,
       file = file.path(data_dir, paste0(prefix, "_", current_name)),
       file_refit = "on_change"
     )
   }
 
   model_list
+}
+
+#' Fit one brms model per item from long-format data
+#'
+#' Long-data counterpart to [fit_brms_battery()]. Each item is fitted with the
+#' same formula (`y ~ rhs`), so the Stan program is compiled once per
+#' family x weighting combination and reused for the remaining items via
+#' `update(recompile = FALSE)`. Fits are cached as
+#' `<model_dir>/<prefix>_<item>_<family>[_w].rds`.
+#'
+#' @param data Long data.frame: one row per respondent x item.
+#' @param rhs Right-hand side of the formula, as a string.
+#' @param families Named list of brms families, e.g.
+#'   `list(linear = gaussian(), ord = cumulative("logit"))`.
+#' @param model_dir Directory for cached fits.
+#' @param prefix File name prefix for cached fits.
+#' @param item_var,value_var Columns holding the item name and the response.
+#' @param items Items to fit. Defaults to all values of `item_var`.
+#' @param weight_var Column of weights. If supplied, a weighted fit
+#'   (`y | weights(w)`) is added for each item and family.
+#' @param priors Named list of `brmsprior` objects keyed like `families`;
+#'   families without an entry use brms defaults.
+#' @param refit Refit even if a cached file exists.
+#' @param seed Seed passed to [brms::brm()] and `update()`. Default 1234.
+#' @param ... Passed to [brms::brm()] (e.g. `chains`, `iter`, `cores`).
+#' @return Named list of `brmsfit` objects, named `<item>_<family>[_w]`.
+#'   Each carries `attr(, "n_miss")`, the rows dropped for missingness.
+#' @export
+fit_brms_items <- function(data, rhs, families, model_dir, prefix,
+                           item_var = "contestation", value_var = "contestation_value",
+                           items = NULL, weight_var = NULL, priors = list(),
+                           refit = FALSE, seed = 1234, ...) {
+  items <- items %||% sort(unique(data[[item_var]]))
+  if (!all(items %in% data[[item_var]])) stop("Some `items` are not in `data`.")
+  if (!is.null(weight_var) && !rlang::has_name(data, weight_var)) stop("`weight_var` not in `data`.")
+  dir.create(model_dir, showWarnings = FALSE, recursive = TRUE)
+
+  grid <- tidyr::expand_grid(family = names(families),
+                             weighted = if (is.null(weight_var)) FALSE else c(FALSE, TRUE),
+                             item = items)
+  grid$name <- paste0(grid$item, "_", grid$family, ifelse(grid$weighted, "_w", ""))
+
+  templates <- list()
+  fits <- stats::setNames(vector("list", nrow(grid)), grid$name)
+  for (i in seq_len(nrow(grid))) {
+    g <- grid[i, ]
+    file <- file.path(model_dir, paste0(prefix, "_", g$name, ".rds"))
+    d <- data[data[[item_var]] == g$item, , drop = FALSE]
+    d$y <- d[[value_var]]
+    if (!refit && file.exists(file)) {
+      fit <- readRDS(file)
+    } else {
+      key <- paste(g$family, g$weighted)
+      fit <- if (is.null(templates[[key]])) {
+        lhs <- if (g$weighted) paste0("y | weights(", weight_var, ")") else "y"
+        brms::brm(brms::bf(paste(lhs, "~", rhs)), data = d, family = families[[g$family]],
+                  prior = priors[[g$family]], seed = seed, ...)
+      } else {
+        stats::update(templates[[key]], newdata = d, recompile = FALSE, seed = seed, ...)
+      }
+      templates[[key]] <- fit
+      saveRDS(fit, file)
+    }
+    attr(fit, "n_miss") <- nrow(d) - stats::nobs(fit)
+    fits[[i]] <- fit
+  }
+  fits
 }
 
 #' Clean brms coefficient term names

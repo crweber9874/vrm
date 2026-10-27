@@ -15,7 +15,8 @@ fit_brms_battery(
   cores = 10,
   chains = 3,
   iter = 2000,
-  control = list(max_treedepth = 15)
+  control = list(max_treedepth = 15),
+  seed = 1234
 )
 }
 \arguments{
@@ -43,6 +44,8 @@ weighted models. Default \code{"wts"}.}
 \item{iter}{Total iterations per chain. Default 2000.}
 
 \item{control}{List of Stan control parameters.}
+
+\item{seed}{Seed passed to \code{brms::brm()}. Default 1234.}
 }
 \value{
 A named list of \code{brmsfit} objects.
