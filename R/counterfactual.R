@@ -32,12 +32,15 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [contrast_at()] instead.
 #' @export
 generate_counterfactual_data <- function(data,
                                          treatment_var,
                                          flip_values = c(0, 1),
                                          add_id_var = TRUE,
                                          keep_original = TRUE) {
+  .Deprecated("contrast_at", package = "vrm")
 
   require(dplyr)
 

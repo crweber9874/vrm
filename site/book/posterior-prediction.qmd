@@ -7,12 +7,45 @@
 
 | Function | Description |
 |---|---|
-| `posterior_means()` | Posterior predicted means, including interactions |
-| `posterior_pme()`   | Predictive marginal effects |
-| `posterior_pred_diff()` | Differences between predicted scenarios |
+| `predict_at()`  | Predicted outcomes at chosen values (average or typical case) |
+| `contrast_at()` | Change in the predicted outcome when one variable moves between two values |
 
-```r
-preds <- posterior_means(fit, iv_name = "x", moderator = "group", data = mydata)
+```{r}
+#| message: false
+#| code-fold: true
+#| code-summary: "Data: the 2020 CES (same recodes as Getting started)"
+library(vrm)
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>  # 1 = much worse ... 5 = much better
+  droplevels()                     # e.g. gender "other" is empty before 2022
+```
+
+```{r}
+fit <- fit_model(ces, outcome = "approval", treatment = "college",
+                 moderator = "party", controls = c("age", "gender", "race"),
+                 family = "ordinal")
+
+pred <- predict_at(fit, at = list(college = c("No degree", "College degree"),
+                                  party = c("Democrat", "Independent", "Republican")))
+pred
+
+eff <- contrast_at(fit, treatment = "college", values = c("No degree", "College degree"),
+                   at = list(party = c("Democrat", "Independent", "Republican")))
+eff
+```
+
+```{r}
+# Typical case instead of the sample average
+predict_at(fit, at = list(college = "College degree"), average = FALSE)
 ```
 
 > _Placeholder: explain what the returned object contains and how to summarize
@@ -22,7 +55,19 @@ preds <- posterior_means(fit, iv_name = "x", moderator = "group", data = mydata)
 
 | Function | Description |
 |---|---|
-| `generate_counterfactual_data()` | g-computation scenarios |
+| `predict_at()`, `contrast_at()` | g-computation (the default, `average = TRUE`) |
 | `ps_weight()` | Propensity-score weights (GLM, GBM, random forest) |
+
+```{r}
+# ps_weight() needs a 0/1 treatment and complete covariates
+ces_ps <- ces |>
+  dplyr::mutate(degree = as.integer(college == "College degree")) |>
+  tidyr::drop_na(degree, age, gender, race, faminc)
+ps <- ps_weight(ces_ps, treatment = "degree", formula = ~ age + gender + race + faminc,
+                methods = "glm")
+fit_w <- fit_model(ps$data, outcome = "appr_pres", treatment = "degree",
+                   controls = c("age", "gender", "race", "faminc"), weights = "wts")
+contrast_at(fit_w, treatment = "degree", values = c(0, 1))
+```
 
 > _Placeholder: one sentence on the counterfactual / IPTW workflow._

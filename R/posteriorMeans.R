@@ -14,6 +14,8 @@
 #'
 #' @return A tibble with posterior predicted means and 95\% credible intervals
 #'   for each combination of \code{xvar} and \code{mvar}.
+#' @section Deprecated:
+#' Use [predict_at()] instead.
 #' @export
 #'
 #' @examples
@@ -30,6 +32,7 @@ posterior_means <- function(
   xval = seq(0, 1),
   mval = c(0, 1)
 ) {
+  .Deprecated("predict_at", package = "vrm")
   formula <- model$formula
   data <- model$data
   cols_to_average <- setdiff(names(data)[-1], c(xvar, mvar))

@@ -42,12 +42,15 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [contrast_at()] instead.
 #' @export
 calculate_individual_effects <- function(predictions_long,
                                          pred_col = ".epred",
                                          treatment_var = "prepost",
                                          group_vars = NULL,
                                          effect_name = "treatment_effect") {
+  .Deprecated("contrast_at", package = "vrm")
 
   require(dplyr)
   require(tidyr)

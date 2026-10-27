@@ -115,6 +115,11 @@ A patchwork object with the combined plot
 Creates a 2x2 panel plot with dot plots showing predictions and marginal effects
 for two groups defined by a moderator variable.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_sunflower]{plot_sunflower()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage with Trump/Biden voters

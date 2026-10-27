@@ -76,8 +76,9 @@ An object of class \code{vrm_irt}: a list with
 \item{data}{\code{data} with the latent score, its posterior SD, and a 95\%
 credible interval appended.}
 \item{scores}{One row per respondent: identifier, score, SD, interval.}
-\item{items}{Item parameters: difficulty for every model, plus
-discrimination for a 2PL.}
+\item{items}{Item parameters on the conventional IRT scale: difficulty
+for every model (higher = harder to endorse), plus discrimination for a
+2PL.}
 \item{fit_stats}{One row: \code{n_obs}, \code{n_miss}, \code{n_persons}, \code{n_items},
 \code{n_categories}, \code{rhat_max}, \code{ess_bulk_min}, \code{ess_tail_min},
 \code{n_divergent}, and (if requested) \code{elpd_loo} and \code{looic}.}

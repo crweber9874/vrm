@@ -1,27 +1,74 @@
-# Model fitting
+# Bayesian models
 
 > _Placeholder: a sentence on the modeling philosophy (Bayesian-first, brms
 > wrappers with a consistent interface)._
 
+```{r}
+#| message: false
+#| code-fold: true
+#| code-summary: "Data: the 2020 CES (same recodes as Getting started)"
+library(vrm)
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>  # 1 = much worse ... 5 = much better
+  droplevels()                     # e.g. gender "other" is empty before 2022
+```
+
 ## brms wrappers
 
-| Function | Description |
-|---|---|
-| `brms.ordinal()` | Ordinal regression via brms |
-| `brms.linear()`  | Linear regression via brms |
-| `brms.binary()`  | Binary logit via brms |
-| `brms.nominal()` | Nominal / multinomial via brms |
-| `fit_brms_battery()` | Batch estimation of several models |
+Setting `engine = "bayes"` estimates the same families as
+[Frequentist models](frequentist-models.qmd) in brms, with the same arguments.
 
-> _Placeholder: describe the shared `dv` / `iv` / `data` interface and any
-> defaults (priors, chains, cores)._
+| `family` | `engine = "bayes"` (brms family) | Reference |
+|---|---|---|
+| `"linear"`  | `gaussian()`    | Bürkner (2017) |
+| `"binary"`  | `bernoulli()`   | Bürkner (2017) |
+| `"ordinal"` | `cumulative()`  | Bürkner & Vuorre (2019) |
+| `"nominal"` | `categorical()` | Bürkner (2017) |
+| `"count"`   | `poisson()`     | Bürkner (2017) |
 
-## Frequentist alternatives
+brms fits every model in Stan (Carpenter et al. 2017).
 
-| Function | Description |
-|---|---|
-| `fit_ordered_logit()`  | Ordered logit (MASS::polr) |
-| `fit_ordered_probit()` | Ordered probit |
+In your own work, cite the packages you used: `citation("MASS")`, `citation("nnet")`, `citation("brms")`.
 
-> _Placeholder: note when a frequentist fit is appropriate and report
-> `n_obs` / `n_miss` alongside estimates._
+`fit_brms_battery()` estimates several brms models in one call.
+
+```{r}
+#| eval: false
+fit_b <- fit_model(ces, outcome = "approval", treatment = "college",
+                   moderator = "party", controls = c("age", "gender", "race"),
+                   family = "ordinal", engine = "bayes",
+                   prior = brms::prior(normal(0, 2.5), class = "b"),
+                   chains = 4, cores = 4)
+tidy_model(fit_b)
+```
+
+```{r}
+#| eval: false
+# Multilevel: respondents nested in states (51 clusters); supply the formula
+fit_mlm <- fit_model(ces, formula = approval ~ college * party + age + (1 | state),
+                     family = "ordinal", engine = "bayes", cores = 4)
+```
+
+> _Placeholder: describe the shared `outcome` / `treatment` / `moderator` /
+> `controls` interface and any defaults (priors, chains, cores)._
+
+## References
+
+- Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel models
+  using Stan. *Journal of Statistical Software*, 80(1), 1–28.
+  <https://doi.org/10.18637/jss.v080.i01>
+- Bürkner, P.-C., & Vuorre, M. (2019). Ordinal regression models in
+  psychology: A tutorial. *Advances in Methods and Practices in Psychological
+  Science*, 2(1), 77–101. <https://doi.org/10.1177/2515245918823199>
+- Carpenter, B., Gelman, A., Hoffman, M. D., et al. (2017). Stan: A
+  probabilistic programming language. *Journal of Statistical Software*,
+  76(1), 1–32. <https://doi.org/10.18637/jss.v076.i01>

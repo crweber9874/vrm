@@ -19,6 +19,11 @@ An object of class "polr" containing the fitted model.
 \description{
 This function fits an ordered probit regression model using the proportional odds assumption.
 }
+\section{Deprecated}{
+
+Use \code{\link[=fit_model]{fit_model()}} instead.
+}
+
 \examples{
 \dontrun{
 # Create sample ordered data

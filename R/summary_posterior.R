@@ -51,12 +51,15 @@
 #' @importFrom dplyr summarise group_by across all_of
 #' @importFrom rlang .data
 #' @importFrom stats median sd quantile
+#' @section Deprecated:
+#' Use [contrast_at()] instead.
 #' @export
 summarize_treatment_effects <- function(effects_data,
                                         effect_var = "treatment_effect",
                                         group_vars = NULL,
                                         conf_level = 0.95,
                                         draw_level = TRUE) {
+  .Deprecated("contrast_at", package = "vrm")
 
   # Input validation
   if (!effect_var %in% names(effects_data)) {

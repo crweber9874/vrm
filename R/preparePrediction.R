@@ -27,11 +27,14 @@
 #'                                     group_vars = c("prepost", "party_id"))
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_sunflower()] instead.
 #' @export
 prepare_prediction_data <- function(data,
                                     predictions,
                                     category_var = "attend_march",
                                     group_vars = c("prepost", "vote_trump")) {
+  .Deprecated("plot_sunflower", package = "vrm")
 
   # Create observed counts with dynamic grouping
   observed_counts <- data %>%
@@ -42,7 +45,7 @@ prepare_prediction_data <- function(data,
     dplyr::filter(dplyr::if_all(dplyr::all_of(group_vars), ~ !is.na(.)))
 
   # Join predictions with observed counts
-  plot_dat <- summarize_predictions(predictions) %>%
+  plot_dat <- .quiet_deprecated(summarize_predictions(predictions)) %>%
     dplyr::mutate(category = factor(category)) %>%
     dplyr::left_join(observed_counts, by = c(group_vars, "category"))
 

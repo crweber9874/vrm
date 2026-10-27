@@ -22,7 +22,7 @@ gg_coef(
 )
 }
 \arguments{
-\item{x}{A data frame of summaries, or a \code{brmsfit}.}
+\item{x}{A data frame of summaries, a \code{\link[=fit_model]{fit_model()}} result, or a \code{brmsfit}.}
 
 \item{term}{Character. Column labeling rows. Default \code{"term"}.}
 
@@ -55,8 +55,8 @@ A \code{ggplot} object.
 Dot-and-whisker plot of point estimates and intervals: a reference line,
 optional color dodging across groups (e.g., conditions, voter groups, model
 specifications), and terms listed top to bottom in data order.
-Accepts either a summary data frame or a \code{brmsfit} (fixed effects via
-\code{\link[=tidy_fixed_effects]{tidy_fixed_effects()}}).
+Accepts a summary data frame, a \code{\link[=fit_model]{fit_model()}} result (via \code{\link[=tidy_model]{tidy_model()}}),
+or a \code{brmsfit} (fixed effects).
 }
 \examples{
 est <- data.frame(

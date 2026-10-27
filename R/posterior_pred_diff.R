@@ -35,6 +35,8 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [contrast_at()] instead.
 #' @export
 posterior_pred_diff <- function(model,
                                xvar  = "prepost",
@@ -45,11 +47,12 @@ posterior_pred_diff <- function(model,
                                covariates = NULL,
                                ndraws     = NULL,
                                prob       = 0.95) {
-  draws <- posterior_draws_grid(
+  .Deprecated("contrast_at", package = "vrm")
+  draws <- .quiet_deprecated(posterior_draws_grid(
     model, xvar = xvar, mvar = mvar,
     xval = xval, mval = mval,
     covariates = covariates, ndraws = ndraws
-  )
+  ))
 
   # Filter to a specific category if requested
   if (!is.null(category) && ".category" %in% names(draws)) {

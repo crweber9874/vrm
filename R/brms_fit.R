@@ -32,6 +32,8 @@
 #' @param ... Additional arguments passed to \code{\link[brms]{brm}}.
 #'
 #' @return A \code{brmsfit} object.
+#' @section Deprecated:
+#' Use [fit_model()] instead.
 #' @export
 #'
 #' @examples
@@ -69,6 +71,7 @@ brms_fit <- function(data,
                      weights   = NULL,
                      chains = 4, iter = 2000, warmup = 1000,
                      cores = 4, seed = 1234, ...) {
+  .Deprecated("fit_model", package = "vrm")
 
   rhs <- build_formula_rhs(treatment, moderator, controls, IV)
 

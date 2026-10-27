@@ -15,6 +15,11 @@ A list containing coefficients, standard errors, z-values, p-values, and model f
 \description{
 Provides enhanced summary statistics for ordered logit and probit models.
 }
+\section{Deprecated}{
+
+Use \code{\link[=tidy_model]{tidy_model()}} instead.
+}
+
 \examples{
 \dontrun{
 # Using the model from previous example

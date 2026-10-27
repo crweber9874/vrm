@@ -43,6 +43,8 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [contrast_at()] instead.
 #' @export
 calculate_marginal_effect <- function(predictions_long,
                                       focal_var,
@@ -51,6 +53,7 @@ calculate_marginal_effect <- function(predictions_long,
                                       prob_col = "probability",
                                       category_col = "category",
                                       conf_level = 0.95) {
+  .Deprecated("contrast_at", package = "vrm")
 
   require(dplyr)
   require(tidyr)

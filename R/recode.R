@@ -18,7 +18,7 @@
 #'
 
 
-recodeColumn <- function(data = df,
+recodeColumn <- function(data,
                          column, # identify column
                          recode_rules, # recode rules
                          colname) {

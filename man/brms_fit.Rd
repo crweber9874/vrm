@@ -70,6 +70,11 @@ dependent variable, treatment, moderator, and controls as separate
 character strings and builds the formula automatically. Supports any
 brms family.
 }
+\section{Deprecated}{
+
+Use \code{\link[=fit_model]{fit_model()}} instead.
+}
+
 \examples{
 \dontrun{
 # Using treatment / moderator / controls (recommended)

@@ -4,7 +4,7 @@
 \alias{recodeColumn}
 \title{recodeColumn}
 \usage{
-recodeColumn(data = df, column, recode_rules, colname)
+recodeColumn(data, column, recode_rules, colname)
 }
 \arguments{
 \item{data}{data frame}

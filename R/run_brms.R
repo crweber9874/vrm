@@ -3,6 +3,8 @@
 #' @param sample_data Optional. If TRUE, loads mtcars into global environment
 #' @param ... Additional arguments passed to shiny::runApp
 #'
+#' @section Deprecated:
+#' Use [run_pipeline()] instead.
 #' @export
 #' @examples
 #' if (interactive()) {
@@ -14,6 +16,8 @@
 #'   run_brms_app()
 #' }
 run_brms_app <- function(sample_data = FALSE, ...) {
+  .Deprecated("run_pipeline", package = "vrm")
+  return(run_pipeline(...))
   # Optionally load sample data
   if (sample_data) {
     # Load sample datasets into global environment

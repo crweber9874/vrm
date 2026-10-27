@@ -77,6 +77,8 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_sunflower()] instead.
 #' @export
 create_combined_plot <- function(plot_data,
                                  predictions = NULL,
@@ -130,6 +132,7 @@ create_combined_plot <- function(plot_data,
                                  save_path = NULL,
                                  width = 8,
                                  height = 6) {
+  .Deprecated("plot_sunflower", package = "vrm")
 
   require(dplyr)
   require(patchwork)

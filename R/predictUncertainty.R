@@ -9,12 +9,15 @@
 #'
 #' @return A data frame with summary statistics
 #'
+#' @section Deprecated:
+#' Use [predict_at()] instead.
 #' @export
 predict_logit_probs <- function(design_matrix,
                                 model,
                                 n_draws = 1000,
                                 group_vars = NULL,
                                 conf_level = 0.95) {
+  .Deprecated("predict_at", package = "vrm")
 
   require(MASS)
   require(dplyr)

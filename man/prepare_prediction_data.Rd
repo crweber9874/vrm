@@ -29,6 +29,11 @@ A data frame with predictions joined to observed counts
 Creates a data frame joining prediction summaries with observed counts,
 allowing for dynamic grouping by different categorical variables.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_sunflower]{plot_sunflower()}} instead.
+}
+
 \examples{
 \dontrun{
 # Using attend_march as category

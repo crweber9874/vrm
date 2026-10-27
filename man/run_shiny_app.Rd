@@ -15,6 +15,11 @@ No return value, launches Shiny app
 \description{
 Launches an interactive Shiny application for exploring ordered logit and probit models.
 }
+\section{Deprecated}{
+
+Use \code{\link[=run_pipeline]{run_pipeline()}} instead.
+}
+
 \examples{
 \dontrun{
 run_shiny_app()

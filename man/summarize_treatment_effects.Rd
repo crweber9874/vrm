@@ -50,6 +50,11 @@ When draw_level = TRUE (recommended), the function:
 
 This approach preserves posterior uncertainty properly.
 }
+\section{Deprecated}{
+
+Use \code{\link[=contrast_at]{contrast_at()}} instead.
+}
+
 \examples{
 \dontrun{
 # Overall ATE

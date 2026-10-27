@@ -303,8 +303,9 @@ irt_formula <- function(type, model = c("1pl", "2pl"),
 #'     \item{data}{`data` with the latent score, its posterior SD, and a 95%
 #'       credible interval appended.}
 #'     \item{scores}{One row per respondent: identifier, score, SD, interval.}
-#'     \item{items}{Item parameters: difficulty for every model, plus
-#'       discrimination for a 2PL.}
+#'     \item{items}{Item parameters on the conventional IRT scale: difficulty
+#'       for every model (higher = harder to endorse), plus discrimination for a
+#'       2PL.}
 #'     \item{fit_stats}{One row: `n_obs`, `n_miss`, `n_persons`, `n_items`,
 #'       `n_categories`, `rhat_max`, `ess_bulk_min`, `ess_tail_min`,
 #'       `n_divergent`, and (if requested) `elpd_loo` and `looic`.}
@@ -424,9 +425,9 @@ irt_person_scores <- function(draws, prep, score = "mean", prefix = "theta") {
   out <- tibble::tibble(
     id     = irt_match_id_type(ids, prep$long[[prep$id_col]]),
     point  = as.numeric(point),
-    se     = apply(m, 2, stats::sd),
-    lower  = apply(m, 2, stats::quantile, 0.025),
-    upper  = apply(m, 2, stats::quantile, 0.975)
+    se     = unname(apply(m, 2, stats::sd)),
+    lower  = unname(apply(m, 2, stats::quantile, 0.025)),
+    upper  = unname(apply(m, 2, stats::quantile, 0.975))
   )
   names(out) <- c(prep$id_col, prefix, paste0(prefix, c("_se", "_lower", "_upper")))
   out
@@ -462,13 +463,20 @@ irt_item_pars <- function(draws, prep) {
   item <- sub(",.*$", "", sub("^r_item(__[^\\[]+)?\\[", "", cols))
   par  <- ifelse(grepl("logalpha|disc", cols), "discrimination", "difficulty")
 
+  # brms estimates an item's contribution to the linear predictor, so a large
+  # positive value means the item is readily endorsed. Conventional IRT
+  # difficulty runs the other way, so the difficulty columns are negated (and
+  # the interval bounds swapped) before they are reported.
+  flip <- par == "difficulty"
+  m[, flip] <- -m[, flip, drop = FALSE]
+
   tibble::tibble(
     item      = factor(item, levels = prep$items),
     parameter = par,
-    estimate  = colMeans(m),
-    se        = apply(m, 2, stats::sd),
-    lower     = apply(m, 2, stats::quantile, 0.025),
-    upper     = apply(m, 2, stats::quantile, 0.975)
+    estimate  = unname(colMeans(m)),
+    se        = unname(apply(m, 2, stats::sd)),
+    lower     = unname(apply(m, 2, stats::quantile, 0.025)),
+    upper     = unname(apply(m, 2, stats::quantile, 0.975))
   ) |>
     dplyr::arrange(.data$parameter, .data$item)
 }

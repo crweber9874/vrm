@@ -51,6 +51,8 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [predict_at()] instead.
 #' @export
 posterior_draws_grid <- function(model,
                                 xvar  = "vote_trump",
@@ -59,6 +61,7 @@ posterior_draws_grid <- function(model,
                                 mval  = c(0, 1),
                                 covariates = NULL,
                                 ndraws = NULL) {
+  .Deprecated("predict_at", package = "vrm")
   dat <- model$data
   hold_vars <- setdiff(names(dat)[-1], c(xvar, mvar))
 

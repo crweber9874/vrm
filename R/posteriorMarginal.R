@@ -14,17 +14,20 @@
 #'
 #' @return A tibble with the mean marginal effect and 95\% credible intervals,
 #'   grouped by moderator (and \code{.category} for ordinal/multinomial models).
+#' @section Deprecated:
+#' Use [contrast_at()] instead.
 #' @export
 #'
 #' @examples
 #' \dontrun{
 #' me <- posterior_pme(fit, xvar = "prepost", mvar = "vote_trump")
 #' }
-posterior_pme <- function(model = burn_flag,
+posterior_pme <- function(model,
                           xvar = "prepost",
                           mvar = "vote_trump",
                           mrange = c(0, 1),
                           xrange = c(0, 1)) {
+  .Deprecated("contrast_at", package = "vrm")
   data <- model$data
   cols_to_average <- setdiff(names(data)[-1], c(xvar, mvar))
 

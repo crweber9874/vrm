@@ -32,6 +32,11 @@ Extracts and summarizes random-effect draws (group-level parameters) from a
 \pkg{brms} model using \code{tidybayes::spread_draws}. Returns posterior
 means and 95\\% credible intervals per case.
 }
+\section{Deprecated}{
+
+Will be removed in a future version.
+}
+
 \examples{
 \dontrun{
 draws <- spreadDraw(fit, mean_name = "mean_re", lower_name = "lo", upper_name = "hi")

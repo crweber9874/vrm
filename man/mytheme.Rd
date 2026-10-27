@@ -16,3 +16,8 @@ A \code{ggplot2} theme object.
 A minimal ggplot2 theme with bold axis text, no ticks, and a white
 background. Suitable for academic manuscripts.
 }
+\section{Deprecated}{
+
+Use \code{\link[=theme_vrm]{theme_vrm()}} instead.
+}
+

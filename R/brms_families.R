@@ -17,6 +17,8 @@
 #' @param chains,iter,warmup,cores,seed Sampler settings passed to [brms::brm()].
 #' @param ... Further arguments passed to [brms_fit()].
 #' @return A `brmsfit` object.
+#' @section Deprecated:
+#' Use [fit_model()] with `engine = "bayes"` instead.
 #' @name brms_families
 NULL
 
@@ -26,10 +28,11 @@ brms.linear <- function(data, DV, treatment = NULL, moderator = NULL,
                         controls = NULL, IV = NULL, weights = NULL,
                         chains = 4, iter = 2000, warmup = 1000,
                         cores = 4, seed = 1234, ...) {
-  brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
+  .Deprecated("fit_model", package = "vrm")
+  .quiet_deprecated(brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
            controls = controls, IV = IV, family = stats::gaussian(),
            weights = weights, chains = chains, iter = iter, warmup = warmup,
-           cores = cores, seed = seed, ...)
+           cores = cores, seed = seed, ...))
 }
 
 #' @rdname brms_families
@@ -38,10 +41,11 @@ brms.binary <- function(data, DV, treatment = NULL, moderator = NULL,
                         controls = NULL, IV = NULL, weights = NULL,
                         chains = 4, iter = 2000, warmup = 1000,
                         cores = 4, seed = 1234, ...) {
-  brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
+  .Deprecated("fit_model", package = "vrm")
+  .quiet_deprecated(brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
            controls = controls, IV = IV, family = brms::bernoulli(),
            weights = weights, chains = chains, iter = iter, warmup = warmup,
-           cores = cores, seed = seed, ...)
+           cores = cores, seed = seed, ...))
 }
 
 #' @rdname brms_families
@@ -50,10 +54,11 @@ brms.ordinal <- function(data, DV, treatment = NULL, moderator = NULL,
                          controls = NULL, IV = NULL, weights = NULL,
                          chains = 4, iter = 2000, warmup = 1000,
                          cores = 4, seed = 1234, ...) {
-  brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
+  .Deprecated("fit_model", package = "vrm")
+  .quiet_deprecated(brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
            controls = controls, IV = IV, family = brms::cumulative(),
            weights = weights, chains = chains, iter = iter, warmup = warmup,
-           cores = cores, seed = seed, ...)
+           cores = cores, seed = seed, ...))
 }
 
 #' @rdname brms_families
@@ -62,8 +67,9 @@ brms.nominal <- function(data, DV, treatment = NULL, moderator = NULL,
                          controls = NULL, IV = NULL, weights = NULL,
                          chains = 4, iter = 2000, warmup = 1000,
                          cores = 4, seed = 1234, ...) {
-  brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
+  .Deprecated("fit_model", package = "vrm")
+  .quiet_deprecated(brms_fit(data = data, DV = DV, treatment = treatment, moderator = moderator,
            controls = controls, IV = IV, family = brms::categorical(),
            weights = weights, chains = chains, iter = iter, warmup = warmup,
-           cores = cores, seed = seed, ...)
+           cores = cores, seed = seed, ...))
 }

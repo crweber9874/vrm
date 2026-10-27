@@ -66,6 +66,11 @@ Creates a point-and-interval plot of posterior predictive differences
 (e.g., post minus pre), with flexible aesthetics for colour, faceting,
 and axis mapping.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_contrasts]{plot_contrasts()}} instead.
+}
+
 \examples{
 \dontrun{
 gg_pred_diff(

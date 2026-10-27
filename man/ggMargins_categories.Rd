@@ -5,7 +5,7 @@
 \title{ggMargins_categorical}
 \usage{
 ggMargins_categories(
-  data = plot_dat,
+  data,
   size_x = 10,
   size_title = 12,
   title = "Marginal Effect",

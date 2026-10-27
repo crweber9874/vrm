@@ -14,6 +14,11 @@ run_brms_app(sample_data = FALSE, ...)
 \description{
 Launch BRMS Regression Shiny App
 }
+\section{Deprecated}{
+
+Use \code{\link[=run_pipeline]{run_pipeline()}} instead.
+}
+
 \examples{
 if (interactive()) {
   # Load some data first

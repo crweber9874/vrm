@@ -1,94 +1,87 @@
 # vrm: Visualization, Regression, and Marginal Effects Toolkit
 
-`vrm` provides a unified toolkit for Bayesian and frequentist regression workflows in R. It wraps `brms` for ordinal, linear, logit, and nominal models with consistent interfaces for:
-- **Model fitting** (`brms` wrappers for ordinal, linear, logit, nominal)
-- **Posterior prediction and marginal effects** (posterior means, marginal effects, credible intervals)
-- **Counterfactual analysis** (g-computation for individual treatment effects)
-- **Propensity score weighting** (GLM, GBM, random forest methods with IPTW)
-- **Data recoding utilities** (bulk survey recoding, common scale transformations)
-- **Publication-quality visualization** (split violins, sunflower plots, ridgeplots, forest plots, marginal effect panels)
+`vrm` gives students a short path from a data frame to a fitted model, interpretable predictions, and publication-ready plots, using one interface for frequentist (`lm`/`glm`/`polr`/`multinom`) and Bayesian (`brms`) estimation.
+
+What `vrm` automates is the R code. The judgement stays with you: the diagnostic and sensitivity functions show the evidence, cite the rule of thumb they apply, and leave the decision to the analyst.
 
 ## Installation
 
 ```r
-# Install from local source
-devtools::install("/path/to/vrm")
-
-# Or from GitHub (once published)
-devtools::install_github("crweber9874/vrm")
+# install.packages("remotes")
+remotes::install_github("crweber9874/vrm")
 ```
 
-## Quick Start
+## The core workflow
 
 ```r
 library(vrm)
 
-# Fit a Bayesian ordinal model
-fit <- brms.ordinal(dv = "contestation_value", iv = "prepost * vote_trump",
-                    data = mydata, cores = 4)
+# 1. Fit: outcome ~ treatment * moderator + controls. Prints n_obs / n_miss.
+fit <- fit_model(mtcars, outcome = "mpg", treatment = "wt",
+                 moderator = "am", controls = "hp")
+# Same call, Bayesian:  fit_model(..., engine = "bayes")
+# Other outcomes:       family = "binary" | "ordinal" | "nominal" | "count"
 
-# Generate posterior predicted means
-preds <- posterior_means(fit, iv_name = "prepost", moderator = "vote_trump",
-                         data = mydata)
+# 2. Coefficients (identical columns for every engine)
+tidy_model(fit)
+gg_coef(fit)
 
-# Counterfactual g-computation
-cf_data <- generate_counterfactual_data(mydata, treatment_var = "prepost")
+# 3. Predictions and effects on the outcome scale
+pred <- predict_at(fit, at = list(wt = seq(2, 5, 0.25), am = c(0, 1)))
+plot_predictions(pred)
 
-# Propensity score weights
-ps <- ps_weight(mydata, "treatment", ~ age + gender + education)
+eff <- contrast_at(fit, treatment = "wt", values = c(2, 3), at = list(am = c(0, 1)))
+plot_contrasts(eff)
 
-# Rescale to [0,1]
-mydata$age_01 <- zero_one(mydata$age)
+# 4. Check the model: you interpret, the function shows
+dx <- diagnose_model(fit)
+dx          # checks, thresholds, sources
+plot(dx)    # residuals, influence, simulated vs. observed (or R-hat, ESS, PPC)
+
+# 5. Sensitivity: would the conclusion survive other reasonable choices?
+sc <- spec_curve(mtcars, "mpg", treatment = "am", controls = c("wt", "hp", "cyl"))
+plot_spec_curve(sc)                                   # every set of controls
+sensitivity_ovb(fit_model(mtcars, "mpg", "am", controls = c("wt", "hp")),
+                treatment = "am", benchmark = "wt")   # omitted confounding
+# sensitivity_prior(bayes_fit, list(tight = ..., wide = ...))  # brms priors
 ```
 
-## Function Reference
+`predict_at()` and `contrast_at()` average over the sample by default (g-computation). Set `average = FALSE` for a "typical case" instead. Report which one you used, because the two differ in nonlinear models.
 
-### Model Fitting
-| Function | Description |
-|---|---|
-| `brms.ordinal()` | Ordinal regression via brms |
-| `brms.linear()` | Linear regression via brms |
-| `brms.logit()` | Binary logit via brms |
-| `brms.nominal()` | Nominal/multinomial via brms |
-| `estimate_brms_models()` | Batch estimation wrapper |
-| `fit_ordered_logit()` | Frequentist ordered logit (MASS::polr) |
+## Function reference
 
-### Posterior / Prediction
-| Function | Description |
+| Step | Functions |
 |---|---|
-| `posterior_means()` | Posterior predicted means with interactions |
-| `posterior_pme()` | Predictive marginal effects |
-| `spreadDraw()` | Merge BRMS draws to secondary data |
-| `summarize_predictions()` | Summarize draws with CIs |
-| `predict_ordered_probs()` | Predicted probabilities from polr |
-| `predict_logit_probs()` | Predicted probabilities from glm |
+| Fit | `fit_model()`, `vrm_formula()` |
+| Summarize | `tidy_model()` |
+| Predict | `predict_at()`, `contrast_at()` |
+| Plot | `plot_predictions()`, `plot_sunflower()`, `plot_contrasts()`, `gg_coef()`, `gg_posterior_ridges()`, `theme_vrm()` |
+| Diagnose | `diagnose_model()` |
+| Sensitivity | `spec_curve()`, `plot_spec_curve()`, `sensitivity_ovb()`, `sensitivity_prior()` |
+| Measurement | `fit_cfa()`, `fit_test_retest()`, `check_heywood()`, `brms_irt()` |
+| Panel | `panel_longer()`, `panel_lag()`, `panel_center()`, `fit_panel_sem()`, `panel_sem_effects()` |
+| Data | `zero_one()`, `row_mean()`, `recodeColumn()`, `recodeList()`, `codebook()`, `summarize_missingness()`, `cor_table()` |
+| Weighting | `ps_weight()` |
+| App | `run_pipeline()`: guided point-and-click workflow that exports an R script |
 
-### Causal Inference
-| Function | Description |
-|---|---|
-| `generate_counterfactual_data()` | Create counterfactual datasets for g-computation |
-| `calculate_individual_effects()` | Individual-level treatment effects |
-| `ps_weight()` | Propensity score estimation and IPTW weighting |
+## Deprecated functions
 
-### Visualization
-| Function | Description |
-|---|---|
-| `ggMargins_categories()` | Marginal effects for categorical outcomes |
-| `plotSunflower()` | Sunflower distribution plots |
-| `plotFlower()` | Connected sunflower plots |
-| `plotPoint()` | Minimal dot plots |
-| `plotMarginalEffect()` | Marginal effect error bar plots |
-| `gg_posterior_ridges()` | Posterior ridgeline plots |
-| `gg_pred_diff()` | Prediction difference plots |
-| `combined_sunflower_marginal()` | 2x2 panel plots |
+These still work but warn, and will be removed in a future version.
 
-### Data Utilities
-| Function | Description |
+| Deprecated | Use instead |
 |---|---|
-| `zero_one()` | Rescale variable to [0, 1] |
-| `recodeColumn()` | Recode a single column |
-| `recodeList()` | Bulk recode multiple columns |
-| `five_r`, `four_r`, `five_n` | Common Likert recode vectors |
+| `brms_fit()`, `brms.linear/binary/ordinal/nominal()`, `fit_ordered_logit/probit()` | `fit_model()` |
+| `posterior_means()`, `posterior_draws_grid()`, `predict_ordered()`, `predict_ordinal_probs()`, `predict_logit_probs()` | `predict_at()` |
+| `posterior_pme()`, `posterior_pred_diff()`, `calculate_marginal_effect()`, `calculate_individual_effects()`, `generate_counterfactual_data()`, `summarize_treatment_effects()` | `contrast_at()` |
+| `tidy_fixed_effects()`, `summary_ordered()` | `tidy_model()` |
+| `plotMarginalEffects()`, `ggMargins_categories()`, `gg_pred_diff()` | `plot_contrasts()` |
+| `plotSunflower()`, `plotConnectedSunflower()`, `plotSunflowerDots()`, `create_combined_plot()`, `create_combined_dot_plot()`, `create_combined_sunflower_plot()`, `prepare_prediction_data()` | `plot_sunflower()` (with `plot_contrasts()` via patchwork for panels) |
+| `plotDots()` | `plot_predictions()` |
+| `summarize_predictions()` | `predict_at()` |
+| `mytheme()` | `theme_vrm()` |
+| `zero.one()` | `zero_one()` |
+| `run_brms_app()`, `run_shiny_app()` | `run_pipeline()` |
+| `spreadDraw()` | none |
 
 ## License
 

@@ -17,6 +17,11 @@ A numeric vector rescaled to \verb{[0, 1]}.
 scripts. It delegates to \code{\link[=zero_one]{zero_one()}}, which is the preferred spelling; the
 dotted name is easily mistaken for S3 dispatch on a \code{zero} generic.
 }
+\section{Deprecated}{
+
+Use \code{\link[=zero_one]{zero_one()}} instead.
+}
+
 \seealso{
 \code{\link[=zero_one]{zero_one()}}
 }

@@ -92,6 +92,11 @@ with sunflower plots indicating the distribution of observations and error bars
 showing confidence intervals. The function handles joining prediction summaries
 with observed counts internally.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_sunflower]{plot_sunflower()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage with prepost data

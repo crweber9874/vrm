@@ -8,11 +8,14 @@
 #'
 #' @return A data frame in long format with predicted probabilities
 #'
+#' @section Deprecated:
+#' Use [predict_at()] instead.
 #' @export
 predict_ordinal_probs <- function(design_matrix,
                                   model,
                                   n_draws = 1000,
                                   category_labels = NULL) {
+  .Deprecated("predict_at", package = "vrm")
 
   require(MASS)
   require(dplyr)

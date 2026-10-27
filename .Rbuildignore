@@ -11,3 +11,6 @@
 ^data/README\.md$
 ^data-raw$
 ^site$
+^AGENTS\.md$
+^CLAUDE\.md$
+^\.claude$

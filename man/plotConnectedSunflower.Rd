@@ -94,6 +94,11 @@ Creates a visualization showing predicted probabilities with points connected
 to the y-axis via line segments, with sunflower plots centered at the mean
 points showing the distribution of observations.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_sunflower]{plot_sunflower()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage

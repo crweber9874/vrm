@@ -1,0 +1,21 @@
+:root { --vrm-navy: #1D3557; --vrm-teal: #2A9D8F; }
+.navbar { box-shadow: 0 2px 12px rgba(16, 24, 40, .18); }
+.navbar .nav-link.active { box-shadow: inset 0 -3px 0 var(--vrm-teal); }
+.brand { display: inline-flex; align-items: baseline; gap: .45rem; }
+.brand-mark { font-weight: 700; letter-spacing: .08em; padding: .1rem .5rem; border-radius: .4rem;
+  background: var(--vrm-teal); color: #fff; }
+.brand-sub { font-weight: 500; letter-spacing: .04em; opacity: .9; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+.page-head { margin-bottom: 1.1rem; }
+.page-head .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .75rem;
+  font-weight: 600; color: var(--vrm-teal); }
+.page-head h2 { font-weight: 700; margin: .2rem 0 .25rem; }
+.page-head .lead { color: var(--bs-secondary-color); margin: 0; }
+.card { box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 16px rgba(16, 24, 40, .04); }
+.card-header { font-weight: 600; background: transparent; }
+.hint { font-size: .85rem; color: var(--bs-secondary-color); }
+.equation pre, .code-block pre { font-family: "JetBrains Mono", monospace; font-size: .8rem;
+  line-height: 1.55; background: rgba(29, 53, 87, .05); border: 1px solid rgba(29, 53, 87, .12);
+  border-radius: .5rem; padding: .8rem 1rem; white-space: pre-wrap; }
+.next-row { display: flex; justify-content: flex-end; margin-top: 1.1rem; }
+.accordion-button { font-weight: 600; }

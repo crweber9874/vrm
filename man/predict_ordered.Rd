@@ -19,6 +19,11 @@ Predicted values or probabilities.
 \description{
 Generate predictions from a fitted ordered logit or probit model.
 }
+\section{Deprecated}{
+
+Use \code{\link[=predict_at]{predict_at()}} instead.
+}
+
 \examples{
 \dontrun{
 # Using the model from previous example

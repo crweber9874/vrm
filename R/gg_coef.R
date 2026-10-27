@@ -3,10 +3,10 @@
 #' Dot-and-whisker plot of point estimates and intervals: a reference line,
 #' optional color dodging across groups (e.g., conditions, voter groups, model
 #' specifications), and terms listed top to bottom in data order.
-#' Accepts either a summary data frame or a `brmsfit` (fixed effects via
-#' [tidy_fixed_effects()]).
+#' Accepts a summary data frame, a [fit_model()] result (via [tidy_model()]),
+#' or a `brmsfit` (fixed effects).
 #'
-#' @param x A data frame of summaries, or a `brmsfit`.
+#' @param x A data frame of summaries, a [fit_model()] result, or a `brmsfit`.
 #' @param term Character. Column labeling rows. Default `"term"`.
 #' @param estimate,lower,upper Character. Columns for the point estimate and
 #'   interval bounds. If `NULL`, detected from common names
@@ -41,11 +41,12 @@
 gg_coef <- function(x, term = "term", estimate = NULL, lower = NULL, upper = NULL,
                     color = NULL, facet = NULL, ref = 0, drop_intercept = TRUE,
                     labels = NULL, dodge = 0.5, xlab = "Estimate", title = NULL, ...) {
-  if (inherits(x, "brmsfit")) {
-    if (!requireNamespace("brms", quietly = TRUE)) {
-      stop("Package 'brms' is required for brmsfit input.", call. = FALSE)
-    }
-    x <- tidy_fixed_effects(x)
+  if (!is.null(attr(x, "vrm"))) {
+    x <- tidy_model(x)
+  } else if (inherits(x, "brmsfit")) {
+    fx <- brms::fixef(x)
+    x <- tibble::tibble(term = rownames(fx), estimate = fx[, "Estimate"],
+                        lower = fx[, "Q2.5"], upper = fx[, "Q97.5"])
   }
   if (!is.data.frame(x)) stop("`x` must be a data frame or a brmsfit.", call. = FALSE)
   if (nrow(x) == 0) stop("`x` has no rows.", call. = FALSE)

@@ -120,6 +120,11 @@ A ggplot2 object
 Creates a minimal visualization showing predicted effects or probabilities
 as dots, with optional grouping by condition.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_predictions]{plot_predictions()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage with default settings (includes connector lines)

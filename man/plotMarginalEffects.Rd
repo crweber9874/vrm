@@ -67,6 +67,11 @@ A ggplot2 object
 Creates a visualization showing marginal effects for ordered categories with
 confidence intervals displayed as horizontal error bars.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_contrasts]{plot_contrasts()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage

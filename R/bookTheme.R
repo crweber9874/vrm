@@ -5,10 +5,13 @@
 #'
 #' @param ... Additional arguments (currently unused).
 #' @return A \code{ggplot2} theme object.
+#' @section Deprecated:
+#' Use [theme_vrm()] instead.
 #' @export
 mytheme <- function(...){
+  .Deprecated("theme_vrm", package = "vrm")
   ggtheme =
-    theme(
+    ggplot2::theme(
       plot.title =  ggplot2::element_text(face = "bold", hjust = 0, vjust = 0, colour = "#3C3C3C", size = 20),
       axis.text.x = ggplot2::element_text(size = 16, colour = "#535353", face = "bold"),
       axis.text.y = ggplot2::element_text(size = 16, colour = "#535353", face = "bold"),

@@ -7,6 +7,8 @@ resolves from the published site.
 ## Build
 
 ```sh
+# regenerate the function reference from man/*.Rd (run from the package root)
+Rscript site/build_reference.R
 # render the landing site first (it cleans _site), then the book into _site/book
 quarto render site
 quarto render site/book

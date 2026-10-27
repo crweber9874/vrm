@@ -43,6 +43,8 @@
 #'                     x_limits = c(-0.3, 0.3))
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_contrasts()] instead.
 #' @export
 plotMarginalEffects <- function(me_data,
                                 category_labels = c("1" = "Strongly Oppose",
@@ -63,6 +65,7 @@ plotMarginalEffects <- function(me_data,
                                 vline_color = "darkgrey",
                                 vline_linetype = "dashed",
                                 vline_size = 0.5) {
+  .Deprecated("plot_contrasts", package = "vrm")
 
   p <- me_data %>%
     ggplot2::ggplot(ggplot2::aes(y = category, x = mean_effect)) +

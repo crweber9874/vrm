@@ -27,3 +27,8 @@ A data frame in long format with predicted probabilities
 \description{
 Generate Predicted Category Probabilities from Ordered Logistic Regression
 }
+\section{Deprecated}{
+
+Use \code{\link[=predict_at]{predict_at()}} instead.
+}
+

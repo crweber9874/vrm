@@ -16,3 +16,8 @@ A tibble with columns \code{term}, \code{estimate}, \code{std.error},
 \description{
 Extract tidy fixed effects from a brms model
 }
+\section{Deprecated}{
+
+Use \code{\link[=tidy_model]{tidy_model()}} instead.
+}
+

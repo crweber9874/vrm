@@ -56,6 +56,11 @@ For categorical / cumulative models, a specific response category can
 be selected via \code{category}; the difference is then in predicted
 probability for that category.
 }
+\section{Deprecated}{
+
+Use \code{\link[=contrast_at]{contrast_at()}} instead.
+}
+
 \examples{
 \dontrun{
 posterior_pred_diff(

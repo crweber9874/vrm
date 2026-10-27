@@ -55,6 +55,11 @@ For \strong{cumulative / categorical} models, \code{.epred} is the
 predicted probability for each response category stored in
 \code{.category}.
 }
+\section{Deprecated}{
+
+Use \code{\link[=predict_at]{predict_at()}} instead.
+}
+
 \examples{
 \dontrun{
 draws <- posterior_draws_grid(

@@ -1,0 +1,79 @@
+# Diagnostics & sensitivity
+
+> _Placeholder: a sentence on why diagnostics and sensitivity checks are the
+> analyst's job, and what vrm does (shows evidence, cites the rule of thumb)
+> versus what it leaves to you (the judgement)._
+
+```{r}
+#| message: false
+#| code-fold: true
+#| code-summary: "Data: the 2020 CES (same recodes as Getting started)"
+library(vrm)
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>  # 1 = much worse ... 5 = much better
+  droplevels()                     # e.g. gender "other" is empty before 2022
+```
+
+## Model diagnostics
+
+> _Placeholder: what `diagnose_model()` checks for each engine and how to read
+> a flag._
+
+```{r}
+# Approval (1-4, treated as interval) on economic perceptions
+fit <- fit_model(ces, "appr_pres", treatment = "econ",
+                 controls = c("party_id7", "ideology5", "age", "faminc"))
+dx <- diagnose_model(fit)
+dx
+plot(dx)
+```
+
+```{r}
+#| eval: false
+# Bayesian: R-hat, ESS, divergences, posterior predictive check
+diagnose_model(fit_model(ces, "appr_pres", treatment = "econ",
+                         controls = c("party_id7", "ideology5"), engine = "bayes"))
+```
+
+## Specification curve
+
+> _Placeholder: what a specification curve shows and why every specification
+> uses the same sample._
+
+```{r}
+sc <- spec_curve(ces, "appr_pres", treatment = "econ", values = c(1, 5),
+                 controls = c("party_id7", "ideology5", "age", "faminc"))
+plot_spec_curve(sc)
+```
+
+## Omitted-variable sensitivity
+
+> _Placeholder: interpret the robustness value (Cinelli & Hazlett 2020) and
+> the benchmark comparison._
+
+```{r}
+sensitivity_ovb(fit, treatment = "econ", benchmark = "party_id7")
+```
+
+## Prior sensitivity
+
+> _Placeholder: when prior choice matters and how to report it._
+
+```{r}
+#| eval: false
+fit_b <- fit_model(ces, "appr_pres", treatment = "econ",
+                   controls = c("party_id7", "ideology5"), engine = "bayes")
+sp <- sensitivity_prior(fit_b, list(
+  tight = brms::prior(normal(0, 1), class = "b"),
+  wide  = brms::prior(normal(0, 10), class = "b")))
+gg_coef(sp, color = "prior")
+```

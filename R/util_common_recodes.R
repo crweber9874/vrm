@@ -155,5 +155,56 @@ zero_one <- function(x, na.rm = TRUE, lo = NULL, hi = NULL) {
 #' @param x A numeric vector.
 #' @return A numeric vector rescaled to `[0, 1]`.
 #' @seealso [zero_one()]
+#' @section Deprecated:
+#' Use [zero_one()] instead.
 #' @export
-zero.one <- function(x) zero_one(x, na.rm = TRUE)
+zero.one <- function(x) {
+  .Deprecated("zero_one", package = "vrm")
+  zero_one(x, na.rm = TRUE)
+}
+
+#' Generational Cohort from Birth Year
+#'
+#' Assigns Pew Research Center generations (Dimock 2019, "Defining generations:
+#' Where Millennials end and Generation Z begins"): Silent 1928-1945, Boomer
+#' 1946-1964, Gen X 1965-1980, Millennial 1981-1996, Gen Z 1997-2012. Earlier
+#' birth years are "Greatest"; later ones are `NA`.
+#'
+#' @param birthyr Numeric vector of birth years.
+#' @return A factor ordered from oldest to youngest generation.
+#' @export
+#'
+#' @examples
+#' generation(c(1940, 1955, 1975, 1990, 2001))
+generation <- function(birthyr) {
+  if (!is.numeric(birthyr)) stop("`birthyr` must be numeric.")
+  cut(birthyr, breaks = c(-Inf, 1927, 1945, 1964, 1980, 1996, 2012),
+      labels = c("Greatest", "Silent", "Boomer", "Gen X", "Millennial", "Gen Z"))
+}
+
+#' Classify Interview Dates Relative to an Election
+#'
+#' Interviews on or before election day are "pre"; after election day but
+#' before the race was called are "uncertain"; on or after the call date are
+#' "post". The default `call_day` (the day after the election) yields no
+#' uncertain period.
+#'
+#' @param date Interview dates (anything `as.Date()` accepts).
+#' @param election_day Election date.
+#' @param call_day Date the race was called.
+#' @return A factor with levels `pre`, `uncertain`, `post`.
+#' @export
+#'
+#' @examples
+#' election_period(c("2020-11-02", "2020-11-05", "2020-11-08"),
+#'                 election_day = "2020-11-03", call_day = "2020-11-07")
+election_period <- function(date, election_day, call_day = as.Date(election_day) + 1) {
+  date <- as.Date(date)
+  election_day <- as.Date(election_day)
+  call_day <- as.Date(call_day)
+  if (length(election_day) != 1 || length(call_day) != 1)
+    stop("`election_day` and `call_day` must be single dates.")
+  if (call_day <= election_day) stop("`call_day` must be after `election_day`.")
+  out <- ifelse(date <= election_day, "pre", ifelse(date < call_day, "uncertain", "post"))
+  factor(out, levels = c("pre", "uncertain", "post"))
+}

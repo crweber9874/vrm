@@ -35,6 +35,11 @@ and counterfactual data tagged with pre_condition = "hypothetical_treatment"
 Creates observed and counterfactual versions of data by inverting treatment assignment for binary treatment.
 Used as input for g-computation style causal inference with BRMS models.
 }
+\section{Deprecated}{
+
+Use \code{\link[=contrast_at]{contrast_at()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage

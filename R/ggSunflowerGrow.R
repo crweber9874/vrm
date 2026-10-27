@@ -79,6 +79,8 @@
 #'                   sunflower_size = 0.02)
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_sunflower()] instead.
 #' @export
 plotSunflowerDots <- function(plot_data,
                               join_vars = c("category", "prepost"),
@@ -110,6 +112,7 @@ plotSunflowerDots <- function(plot_data,
                               connector_lines = TRUE,
                               connector_linewidth = 0.5,
                               connector_alpha = 0.5) {
+  .Deprecated("plot_sunflower", package = "vrm")
 
   require(ggplot2)
   require(dplyr)

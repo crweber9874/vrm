@@ -36,12 +36,15 @@
 #' @importFrom dplyr summarise group_by across all_of left_join
 #' @importFrom rlang .data :=
 #' @importFrom stats median sd quantile
+#' @section Deprecated:
+#' Use [predict_at()] instead.
 #' @export
 summarize_predictions <- function(predictions_long,
                                   prob_col = NULL,
                                   group_vars = NULL,
                                   conf_level = 0.95,
                                   quantiles = NULL) {
+  .Deprecated("predict_at", package = "vrm")
 
   # Input validation
   if (!is.data.frame(predictions_long)) {

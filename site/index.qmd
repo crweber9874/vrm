@@ -1,9 +1,13 @@
 ---
 title: "vrm"
-subtitle: "Visualization, Regression, and Marginal Effects Toolkit"
+subtitle: "Visualization and Regression Modeling"
 ---
 
-> _Placeholder: one or two sentences describing what `vrm` is and who it is for. Fill this in._
+<img src="vrm_hex.png" alt="vrm hex sticker" class="vrm-hex" width="180">
+
+`vrm` gives students a short path from a data frame to a fitted model,
+interpretable predictions, and publication-ready plots, using one interface for
+frequentist (`lm`/`glm`/`polr`/`multinom`) and Bayesian (`brms`) estimation.
 
 `vrm` provides a unified toolkit for Bayesian and frequentist regression
 workflows in R, wrapping [`brms`](https://paulbuerkner.com/brms/) for ordinal,
@@ -15,13 +19,15 @@ weighting, data recoding, and publication-quality visualization.
 
 📖 **[Read the documentation book →](book/index.html)**
 
-> _Placeholder: a sentence pointing readers to the book and what they'll find there._
+The book walks through fitting, posterior prediction, visualization, and
+diagnostics. Every exported function is documented in the
+**[function reference](reference.qmd)**.
 
 ## Install
 
 ```r
 # From GitHub
-devtools::install_github("crweber9874/vrm")
+remotes::install_github("crweber9874/vrm")
 ```
 
 ## Quick start
@@ -29,11 +35,19 @@ devtools::install_github("crweber9874/vrm")
 ```r
 library(vrm)
 
-# Fit a Bayesian ordinal model
-fit <- brms.ordinal(dv = "y", iv = "x * group", data = mydata, cores = 4)
+# 2020 CES: Trump approval by party (?ces_sample)
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(approval = factor(appr_pres, ordered = TRUE),
+                party = cut(party_id7, c(0, 3, 4, 7), labels = c("Dem", "Ind", "Rep")))
 
-# Posterior predicted means with an interaction
-preds <- posterior_means(fit, iv_name = "x", moderator = "group", data = mydata)
+# Fit an ordinal model (engine = "bayes" for the Bayesian version)
+fit <- fit_model(ces, outcome = "approval", treatment = "party", family = "ordinal")
+
+# Predicted response probabilities, drawn over the respondents behind them
+pred <- predict_at(fit, at = list(party = c("Dem", "Ind", "Rep")))
+plot_sunflower(pred)
 ```
 
-> _Placeholder: add a sentence about where to go next._
+Next: [Getting started](book/getting-started.html) or the
+[function reference](reference.qmd).

@@ -45,6 +45,7 @@ Suggests:
     gbm,
     randomForest,
     readxl,
+    sandwich,
     mice,
     nnet,
     openssl,

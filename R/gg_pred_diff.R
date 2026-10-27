@@ -41,6 +41,8 @@
 #' )
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_contrasts()] instead.
 #' @export
 gg_pred_diff <- function(data,
                          x_var,
@@ -56,6 +58,7 @@ gg_pred_diff <- function(data,
                          dodge_width  = 0.5,
                          ref_line     = 0,
                          ...) {
+  .Deprecated("plot_contrasts", package = "vrm")
 
   df <- data
 

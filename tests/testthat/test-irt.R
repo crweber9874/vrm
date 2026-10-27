@@ -278,3 +278,34 @@ test_that("missing responses are dropped but still counted end to end", {
   expect_equal(out$fit_stats$n_obs, 50 * 3 - 5)
   expect_equal(nrow(out$data), 50L)
 })
+
+test_that("difficulty is reported on the conventional scale", {
+  # brms gives an item's pull on the linear predictor; an easily endorsed item
+  # has a large positive effect and must come back as a LOW difficulty.
+  draws <- data.frame(
+    .chain = 1L, .iteration = 1:4, .draw = 1:4,
+    "r_item[easy,Intercept]" = c(1.8, 2.0, 2.2, 2.0),
+    "r_item[hard,Intercept]" = c(-2.2, -2.0, -1.8, -2.0),
+    check.names = FALSE
+  )
+  prep <- list(items = c("easy", "hard"))
+  out <- vrm:::irt_item_pars(draws, prep)
+
+  expect_setequal(out$parameter, "difficulty")
+  expect_equal(out$estimate[out$item == "easy"], -2)
+  expect_equal(out$estimate[out$item == "hard"],  2)
+  expect_lt(out$estimate[out$item == "easy"], out$estimate[out$item == "hard"])
+  expect_true(all(out$lower < out$upper))
+})
+
+test_that("discrimination is not negated", {
+  draws <- data.frame(
+    .chain = 1L, .iteration = 1:4, .draw = 1:4,
+    "r_item__eta[a,Intercept]"      = c(0.8, 1.0, 1.2, 1.0),
+    "r_item__logalpha[a,Intercept]" = c(0.4, 0.5, 0.6, 0.5),
+    check.names = FALSE
+  )
+  out <- vrm:::irt_item_pars(draws, list(items = "a"))
+  expect_equal(out$estimate[out$parameter == "difficulty"], -1)
+  expect_equal(out$estimate[out$parameter == "discrimination"], 0.5)
+})

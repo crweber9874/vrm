@@ -174,6 +174,11 @@ conditions (e.g., pre to post), error bars for uncertainty, and sunflower points
 showing the distribution of observed responses. The marginal effects panels show
 the difference in predicted probabilities between conditions with confidence intervals.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_sunflower]{plot_sunflower()}} instead.
+}
+
 \examples{
 \dontrun{
 # Fit ordered logistic regression model

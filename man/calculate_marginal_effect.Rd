@@ -39,6 +39,11 @@ Data frame with marginal effects and confidence intervals
 Computes the marginal effect (difference in predicted probabilities) when
 changing a focal variable, optionally moderated by another variable.
 }
+\section{Deprecated}{
+
+Use \code{\link[=contrast_at]{contrast_at()}} instead.
+}
+
 \examples{
 \dontrun{
 # Binary outcome - simple marginal effect

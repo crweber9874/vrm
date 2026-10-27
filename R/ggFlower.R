@@ -56,6 +56,8 @@
 #'                        sunflower_size = 0.1)
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_sunflower()] instead.
 #' @export
 plotConnectedSunflower <- function(pred_summary,
                                    observed_counts,
@@ -84,6 +86,7 @@ plotConnectedSunflower <- function(pred_summary,
                                    dodge_width = 0.5,
                                    sunflower_density = 50,
                                    sunflower_aspect_ratio = 5) {
+  .Deprecated("plot_sunflower", package = "vrm")
 
   # Prepare sunflower data by joining observed_counts with predictions
   # and expanding counts into individual observations

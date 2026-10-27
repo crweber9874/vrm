@@ -118,6 +118,11 @@ Creates a visualization showing predicted effects or probabilities
 with sunflower plots showing the distribution of observations and
 connector lines to the axis.
 }
+\section{Deprecated}{
+
+Use \code{\link[=plot_sunflower]{plot_sunflower()}} instead.
+}
+
 \examples{
 \dontrun{
 # Basic usage with sunflowers

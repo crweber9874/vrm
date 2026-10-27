@@ -99,6 +99,8 @@
 #'          connector_alpha = 0.8)
 #' }
 #'
+#' @section Deprecated:
+#' Use [plot_predictions()] instead.
 #' @export
 plotDots <- function(plot_dat,
                      y_var = "mean",
@@ -131,6 +133,7 @@ plotDots <- function(plot_dat,
                      ci_lower = NULL,
                      ci_upper = NULL,
                      reference_line = NULL) {
+  .Deprecated("plot_predictions", package = "vrm")
 
   require(ggplot2)
   require(dplyr)

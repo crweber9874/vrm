@@ -34,6 +34,11 @@ Computes posterior predicted means from a \pkg{brms} model across a grid
 of two interacting variables, holding all other covariates at their means.
 Supports ordinal, multinomial, binary, and Gaussian families.
 }
+\section{Deprecated}{
+
+Use \code{\link[=predict_at]{predict_at()}} instead.
+}
+
 \examples{
 \dontrun{
 preds <- posterior_means(fit,

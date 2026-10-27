@@ -94,3 +94,8 @@ Thin wrappers around \code{\link[=brms_fit]{brms_fit()}} that pin the response f
 \code{brms.linear()} (gaussian), \code{brms.binary()} (bernoulli),
 \code{brms.ordinal()} (cumulative), and \code{brms.nominal()} (categorical).
 }
+\section{Deprecated}{
+
+Use \code{\link[=fit_model]{fit_model()}} with \code{engine = "bayes"} instead.
+}
+

@@ -46,6 +46,11 @@ Additional columns from group_vars will be included.
 Takes long-format prediction data with draws and creates summary statistics
 including mean predictions and confidence intervals.
 }
+\section{Deprecated}{
+
+Use \code{\link[=predict_at]{predict_at()}} instead.
+}
+
 \examples{
 \dontrun{
 # After generating predictions

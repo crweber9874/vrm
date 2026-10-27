@@ -5,7 +5,7 @@
 \title{Posterior Predictive Marginal Effect}
 \usage{
 posterior_pme(
-  model = burn_flag,
+  model,
   xvar = "prepost",
   mvar = "vote_trump",
   mrange = c(0, 1),
@@ -34,6 +34,11 @@ Computes the average marginal effect of a focal variable from a \pkg{brms}
 model, optionally conditioned on levels of a moderator. Supports ordinal,
 multinomial, binary, and Gaussian families.
 }
+\section{Deprecated}{
+
+Use \code{\link[=contrast_at]{contrast_at()}} instead.
+}
+
 \examples{
 \dontrun{
 me <- posterior_pme(fit, xvar = "prepost", mvar = "vote_trump")

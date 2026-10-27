@@ -1,0 +1,808 @@
+---
+webr:
+  packages: [MASS, nnet, rlang, tibble, tidyselect, purrr, tidyr, dplyr, ggplot2]
+  resources: [webr/vrm.R, webr/ces_sample.rda]
+---
+
+{{< include ./_extensions/r-wasm/live/_knitr.qmd >}}
+
+# Frequentist models
+
+`fit_model()` estimates every model in this chapter by **maximum likelihood**
+(`engine = "ml"`, the default). The same call with `engine = "bayes"` estimates
+the model in brms; see [Bayesian models](model-fitting.qmd). For the linear
+model, `vrm` uses OLS, which gives the maximum likelihood estimates of the
+coefficients when the errors are normal.
+
+::: {.callout-note appearance="minimal"}
+The model descriptions in this chapter are drawn from the course readers
+[*Linear Regression Analysis* (POL 682)](https://christopher-weber.com/pedagogy/pol682/)
+and *Advanced Regression* (POL 683), which follow Long (1997).
+:::
+
+```{r}
+#| message: false
+#| code-fold: true
+#| code-summary: "Setup: data, labels, and a gt table helper"
+library(vrm)
+library(gt)
+
+# 2020 CES (Kuriwaki 2025; see ?ces_sample), same recodes as Getting started
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>  # 1 = much worse ... 5 = much better
+  droplevels()
+
+# Readable parameter labels: raw term name = label
+labs <- c(
+  "(Intercept)"                            = "Intercept",
+  "collegeCollege degree"                  = "College degree",
+  "partyIndependent"                       = "Independent",
+  "partyRepublican"                        = "Republican",
+  "collegeCollege degree:partyIndependent" = "College × Independent",
+  "collegeCollege degree:partyRepublican"  = "College × Republican",
+  "age"          = "Age",
+  "genderfemale" = "Female",
+  "raceblack"    = "Black",
+  "racehispanic" = "Hispanic",
+  "raceasian"    = "Asian",
+  "racenative"   = "Native American",
+  "raceother"    = "Other race")
+
+# tidy_model() output -> gt table. Cutpoints and nominal categories become row groups.
+gt_coef <- function(x, labels = NULL, title = NULL, by_category = FALSE) {
+  smp <- x[1, c("n_obs", "n_miss")]
+  x <- dplyr::select(x, term:p)
+  x <- if (by_category) {
+    tidyr::separate_wider_delim(x, term, ":", names = c("group", "term"),
+                                too_many = "merge")
+  } else {
+    dplyr::mutate(x, group = ifelse(startsWith(term, "cut:"), "Cutpoints", "Coefficients"),
+                  term = sub("^cut:", "", term))
+  }
+  if (!is.null(labels))
+    x <- dplyr::mutate(x, term = dplyr::coalesce(unname(labels[term]), term))
+  x |>
+    gt(groupname_col = "group", rowname_col = "term") |>
+    fmt_number(c(estimate, se, lower, upper), decimals = 2) |>
+    fmt_number(p, decimals = 3) |>
+    sub_small_vals(p, threshold = 0.001) |>
+    cols_merge(c(lower, upper), pattern = "[{1}, {2}]") |>
+    cols_label(estimate = "Estimate", se = "SE", lower = "95% CI", p = md("*p*")) |>
+    cols_align("center", c(se, lower, p)) |>
+    tab_header(title = title) |>
+    tab_source_note(sprintf("n_obs = %s; n_miss = %s (listwise deletion)",
+                            format(smp$n_obs, big.mark = ","),
+                            format(smp$n_miss, big.mark = ","))) |>
+    opt_row_striping() |>
+    tab_options(row_group.font.weight = "bold", table.font.size = px(14),
+                heading.title.font.size = px(16), heading.align = "left")
+}
+```
+
+```{webr}
+#| include: false
+source("webr/vrm.R")
+load("webr/ces_sample.rda")
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>
+  droplevels()
+```
+
+## Functions
+
+```{r}
+#| echo: false
+tibble::tribble(
+  ~Function, ~Purpose, ~`Why it is useful`,
+  "fit_model()", "Fit a linear, binary, ordinal, nominal or count model.",
+  "One call for five families and two engines. Drops incomplete rows and reports n_obs and n_miss. Returns the engine's own object, so summary() and other packages still work.",
+  "vrm_formula()", "Build outcome ~ treatment * moderator + controls.",
+  "Shows the formula fit_model() will estimate from the labeled arguments.",
+  "tidy_model()", "Coefficient table: term, estimate, se, lower, upper, p, n_obs, n_miss.",
+  "The same columns for every family and engine, ready for gt, ggplot2, or stacking across models.",
+  "gg_coef()", "Dot-and-whisker plot of coefficients.",
+  "Accepts a fit or a tidy table; labels = relabels terms for publication.",
+  "plot_compare()", "Coefficients from several models in one plot.",
+  "Legend reports each model's n_obs, so sample changes from listwise deletion are visible.",
+  "predict_at(), contrast_at()", "Predicted values and contrasts with simulation or bootstrap intervals (method =).",
+  "Coefficients from nonlinear models are on an arbitrary scale; predictions are not. See Posterior prediction.",
+  "sim_coefs()", "Coefficient draws from N(b, vcov) or from bootstrap refits.",
+  "Exposes the draws behind every interval, so any function of the coefficients gets an interval by hand.",
+  "diagnose_model()", "Checks and plots for the engine and family.",
+  "Each check reports its rule of thumb and source. See Diagnostics.") |>
+  gt() |>
+  cols_width(Function ~ px(190)) |>
+  tab_style(cell_text(font = "monospace"), cells_body(columns = Function)) |>
+  opt_row_striping() |>
+  tab_options(table.font.size = px(14))
+```
+
+## Engines and references
+
+| `family` | Function (`engine = "ml"`) | Reference |
+|---|---|---|
+| `"linear"`  | `stats::lm()`          | R Core Team |
+| `"binary"`  | `stats::glm(family = binomial)` | Nelder & Wedderburn (1972) |
+| `"ordinal"` | `MASS::polr()`         | McCullagh (1980); Venables & Ripley (2002) |
+| `"nominal"` | `nnet::multinom()`     | Venables & Ripley (2002) |
+| `"count"`   | `stats::glm(family = poisson)`  | Nelder & Wedderburn (1972) |
+
+In your own work, cite the packages you used: `citation("MASS")`, `citation("nnet")`, `citation("brms")`.
+
+## Specifying a model
+
+There are two equivalent ways to tell `fit_model()` what to estimate. Writing
+the formula keeps the model explicit; the labeled arguments say what role each
+variable plays in the analysis.
+
+```{r}
+#| echo: false
+tibble::tribble(
+  ~Argument, ~Meaning,
+  "outcome",   "Name of the outcome (dependent) variable.",
+  "treatment", "Focal predictor(s): the variable(s) whose effect is of interest.",
+  "moderator", "Optional. One variable interacted with every treatment.",
+  "controls",  "Optional. Variables entered additively.",
+  "formula",   "Optional. A model formula; if supplied, the four arguments above are ignored.",
+  "family",    "\"linear\", \"binary\", \"ordinal\", \"nominal\" or \"count\".",
+  "engine",    "\"ml\" (maximum likelihood, the default) or \"bayes\" (brms).",
+  "link",      "\"logit\" (default) or \"probit\"; binary and ordinal models only.",
+  "weights",   "Optional. Name of a column of observation weights.") |>
+  gt() |>
+  tab_style(cell_text(font = "monospace"), cells_body(columns = Argument)) |>
+  opt_row_striping() |>
+  tab_options(table.font.size = px(14))
+```
+
+The labeled arguments are assembled by `vrm_formula()`:
+
+```{r}
+vrm_formula("econ", treatment = "college", moderator = "party",
+            controls = c("age", "gender", "race"))
+```
+
+So these two calls fit the same model:
+
+```{r}
+fit_args <- fit_model(ces, outcome = "econ", treatment = "college",
+                      moderator = "party", controls = c("age", "gender", "race"),
+                      family = "linear")
+fit_form <- fit_model(ces, formula = econ ~ college * party + age + gender + race,
+                      family = "linear", quiet = TRUE)
+all.equal(coef(fit_args), coef(fit_form))
+```
+
+Rows with a missing value on any model variable are dropped (listwise
+deletion), and `fit_model()` reports how many were used (`n_obs`) and dropped
+(`n_miss`). Both counts travel with the fit into `tidy_model()`.
+
+| `family` | Outcome | `engine = "ml"` | `link` | `tidy_model()` terms |
+|---|---|---|---|---|
+| `"linear"`  | Interval or ratio      | `stats::lm()`          | --              | `term` |
+| `"binary"`  | Two values             | `stats::glm(binomial)` | logit, probit   | `term` |
+| `"ordinal"` | Ordered categories     | `MASS::polr()`         | logit, probit   | `term`, `cut:<j>\|<j+1>` |
+| `"nominal"` | Unordered, 3+ categories | `nnet::multinom()`   | logit           | `<category>:<term>` |
+| `"count"`   | Non-negative integers  | `stats::glm(poisson)`  | log             | `term` |
+
+Ratio and interval dependent variables are the data types generally implied in
+the linear regression model. All variable types are permissible as independent
+variables. However, if the dependent variable is ordinal, nominal, or binary,
+alternative models are more appropriate.
+
+## Linear regression
+
+The linear model follows this basic functional form,
+
+$$y_i = \alpha + \beta x_i$$
+
+$\alpha$ represents the intercept, the value of $y$ when $x = 0$. $\beta$
+represents the slope, the change in $y$ for every unit change in $x$;
+$\partial y / \partial x = \beta$. Because the relationship between $x$ and $y$
+is imperfect -- **stochastic** rather than **deterministic** -- we add an
+error term,
+
+$$y_i = \alpha + \sum_{j=1}^{k} \beta_j x_{ji} + \epsilon_i, \qquad \epsilon_i \sim N(0, \sigma^2)$$
+
+The key question is **what is the expected value of $y$ given
+$x_1, \ldots, x_k$?** In repeated samples, what is the expected value of $y$
+given fixed values of the predictors?
+
+$$E(y \mid x_1, \ldots, x_k) = \alpha + \sum_{j=1}^{k} \beta_j x_j$$
+
+Writing and estimating a linear equation does not mean the model is correct.
+**Confounding**, **exogeneity and causation**, and **indirect effects** all
+bear on whether a slope means what we want it to mean. The quality of these
+estimates depends on accurate measurement, correct model specification, and no
+confounding.
+
+For the example, with $\mathbf{z}_i$ the controls (age, gender, race),
+
+$$
+\begin{aligned}
+\text{econ}_i = \beta_0 &+ \beta_1 \text{College}_i + \beta_2 \text{Independent}_i + \beta_3 \text{Republican}_i \\
+&+ \beta_4 (\text{College} \times \text{Independent})_i + \beta_5 (\text{College} \times \text{Republican})_i + \boldsymbol{\gamma}'\mathbf{z}_i + \epsilon_i
+\end{aligned}
+$$
+
+`econ` is a five-point item; treating it as interval is an approximation.
+
+```{r}
+tidy_model(fit_args) |>
+  gt_coef(labs, title = "Retrospective economic evaluation, OLS")
+```
+
+```{r}
+#| fig-height: 4
+gg_coef(fit_args, labels = labs[-1], xlab = "Estimate (scale points)")
+```
+
+`plot_compare()` sets models side by side. Here, the same treatment with and
+without controls:
+
+```{r}
+#| fig-height: 3
+fit_nocontrols <- fit_model(ces, outcome = "econ", treatment = "college",
+                            moderator = "party", quiet = TRUE)
+plot_compare(list(`No controls` = fit_nocontrols, `With controls` = fit_args),
+             terms = names(labs)[2:6], labels = labs[2:6])
+```
+
+**Try it.** Edit the call and press Run.
+
+```{webr}
+#| autorun: false
+fit <- fit_model(ces, outcome = "econ", treatment = "college",
+                 moderator = "party", controls = c("age", "gender", "race"),
+                 family = "linear")
+tidy_model(fit)
+```
+
+## Binary regression
+
+We observe an outcome that is 0 or 1, not a probability. The **linear
+probability model** regresses $y$ on $x$ by OLS anyway, and there are three
+strikes against it: predictions are not bound between 0 and 1; the errors are
+heteroskedastic, since $var(y \mid x) = x\beta(1 - x\beta)$; and it assumes a
+constant marginal effect of $x$ on $y$.
+
+The **latent variable formulation** treats this as a problem of missing data.
+We observe a realization of $y_{latent}$ in $y_{obs}$,
+
+$$x_{obs} \rightarrow y_{latent} \rightarrow y_{obs}, \qquad p(y_{obs} = 1 \mid x) = p(y_{latent} > 0 \mid x)$$
+
+Because we observe neither $y_{latent}$ nor the errors, we make an assumption
+about the distribution of $e_i$: standard normal errors give the **probit**
+regression; logistic errors (variance $\pi^2/3$) give the **logit**.
+
+The scale of the error is entirely arbitrary, which is **scale
+indeterminacy**: the coefficients differ by a constant,
+$1.81 \times b_{probit} \approx b_{logit}$, and cannot be interpreted like OLS
+coefficients. This does not mean the predictions are arbitrary; the
+probabilities $p(y = 1 \mid x)$ are similar regardless of whether the error is
+normal or logistic.
+
+Equivalently, as a **nonlinear regression**, the logit link maps the linear
+predictor onto a probability,
+
+$$p(y = 1 \mid x) = \theta_i = \frac{1}{1 + \exp(-x\beta)}$$
+
+For the example, a Republican two-party vote,
+
+$$\text{logit}\, p(\text{Rep}_i = 1) = \beta_0 + \beta_1 \text{College}_i + \beta_2 \text{Independent}_i + \beta_3 \text{Republican}_i + \beta_4 (\text{College} \times \text{Independent})_i + \beta_5 (\text{College} \times \text{Republican})_i$$
+
+```{r}
+ces_vote <- dplyr::filter(ces, vote_pres %in% c("dem", "rep")) |>
+  dplyr::mutate(vote_rep = as.integer(vote_pres == "rep"))
+fit_vote <- fit_model(ces_vote, outcome = "vote_rep", treatment = "college",
+                      moderator = "party", family = "binary")
+fit_vote_p <- fit_model(ces_vote, outcome = "vote_rep", treatment = "college",
+                        moderator = "party", family = "binary", link = "probit",
+                        quiet = TRUE)
+```
+
+The logit and probit coefficients differ by roughly the 1.81 scale factor:
+
+```{r}
+dplyr::left_join(
+  dplyr::select(tidy_model(fit_vote), term, logit = estimate),
+  dplyr::select(tidy_model(fit_vote_p), term, probit = estimate), by = "term") |>
+  dplyr::mutate(ratio = logit / probit,
+                term = dplyr::coalesce(unname(labs[term]), term)) |>
+  gt(rowname_col = "term") |>
+  fmt_number(c(logit, probit, ratio), decimals = 2) |>
+  cols_label(logit = "Logit", probit = "Probit", ratio = "Logit / Probit") |>
+  opt_row_striping()
+```
+
+**Try it.** Edit the call and press Run.
+
+```{webr}
+#| autorun: false
+ces_vote <- dplyr::filter(ces, vote_pres %in% c("dem", "rep")) |>
+  dplyr::mutate(vote_rep = as.integer(vote_pres == "rep"))
+fit <- fit_model(ces_vote, outcome = "vote_rep", treatment = "college",
+                 moderator = "party", family = "binary", link = "logit")
+tidy_model(fit)
+```
+
+## Ordinal regression
+
+With ordered, non-interval data, the distances between categories may be
+unequal. OLS produces non-constant variance and nonsensical predictions, and
+diverges from the ordered models when category distances are theoretically
+quite different. Ordering should be theoretically and practically justifiable;
+if it is not, do not use an ordinal regression model.
+
+Assume $y_{latent}$ is mapped onto the observed categories through a series of
+cutpoints, $\tau$ (the **measurement model**),
+
+$$y_i = m: \tau_{m-1} \leq y_{latent} < \tau_m, \qquad y_{latent} = X\beta + e$$
+
+so that, for CDF $F$ (normal for probit, logistic for logit),
+
+$$pr(y_i = m \mid X_i) = F(\tau_m - X_i\beta) - F(\tau_{m-1} - X_i\beta)$$
+
+The ordered logit is sometimes called the "proportional odds" model because of
+its odds ratio interpretation. `MASS::polr()` estimates the $K - 1$ cutpoints
+with no intercept, so the table has no intercept row and the cutpoints are
+listed separately.
+
+```{r}
+fit_ord <- fit_model(ces, outcome = "approval", treatment = "college",
+                     moderator = "party", controls = c("age", "gender", "race"),
+                     family = "ordinal")
+tidy_model(fit_ord) |>
+  gt_coef(labs, title = "Presidential approval, ordered logit")
+```
+
+**Try it.** Edit the call and press Run.
+
+```{webr}
+#| autorun: false
+fit <- fit_model(ces, outcome = "approval", treatment = "college",
+                 moderator = "party", controls = c("age", "gender", "race"),
+                 family = "ordinal")
+tidy_model(fit)
+```
+
+## Nominal regression
+
+Often, dependent variables don't have a natural ordering -- voting in
+multiparty elections, for instance. OLS with an unordered variable is
+essentially meaningless. The **multinomial logit model** estimates $k - 1$
+chained binary logits anchored to a common baseline category,
+
+$$pr(y = k \mid x) = \frac{\exp(X\beta_k)}{1 + \sum_{j=2}^{K} \exp(X\beta_j)}$$
+
+with $\beta = 0$ for the baseline. Both the multinomial and conditional logit
+assume the **Independence of Irrelevant Alternatives** (IIA): the odds
+contrasting two choices are unaffected by additional alternatives.
+
+The first level of the outcome is the baseline, so set the factor levels
+deliberately. Each row group below is one equation, relative to Democrat.
+
+```{r}
+ces_mnl <- dplyr::filter(ces, vote_pres %in% c("dem", "rep", "other")) |>
+  dplyr::mutate(vote = factor(vote_pres, c("dem", "rep", "other"),
+                              c("Democrat", "Republican", "Other")))
+fit_mnl <- fit_model(ces_mnl, outcome = "vote", treatment = "college",
+                     moderator = "party", family = "nominal")
+tidy_model(fit_mnl) |>
+  gt_coef(labs, title = "Presidential vote, multinomial logit (baseline: Democrat)",
+          by_category = TRUE)
+```
+
+**Try it.** Edit the call and press Run.
+
+```{webr}
+#| autorun: false
+ces_mnl <- dplyr::filter(ces, vote_pres %in% c("dem", "rep", "other")) |>
+  dplyr::mutate(vote = factor(vote_pres, c("dem", "rep", "other")))
+fit <- fit_model(ces_mnl, outcome = "vote", treatment = "college",
+                 moderator = "party", family = "nominal")
+tidy_model(fit)
+```
+
+## Count regression
+
+Many variables in the social sciences consist of integer counts. Their
+distributions are generally non-normal, so OLS is ill-advised. The **Poisson
+regression model** (PRM) models the rate,
+
+$$\mu_i = E(y_i \mid x_i) = \exp\left(\alpha + \sum_k \beta_k x_{ki}\right)$$
+
+A strong -- often untenable -- assumption is **equidispersion**,
+$E(y) = var(y) = \mu$. If the variance exceeds the mean (over-dispersion), a
+negative binomial model may be preferable. The marginal effect,
+$\partial E(y \mid x) / \partial x_k = E(y \mid x)\beta_k$, is not constant.
+
+The CES has no count outcome, so the example uses `warpbreaks`: warp breaks
+per loom by wool type and tension (Tippett 1950; see `?warpbreaks`).
+
+$$\log \mu_i = \beta_0 + \beta_1 \text{Medium}_i + \beta_2 \text{High}_i + \beta_3 \text{Wool B}_i + \beta_4 (\text{Medium} \times \text{Wool B})_i + \beta_5 (\text{High} \times \text{Wool B})_i$$
+
+```{r}
+fit_count <- fit_model(warpbreaks, formula = breaks ~ tension * wool,
+                       family = "count")
+tidy_model(fit_count) |>
+  gt_coef(c("(Intercept)" = "Intercept", tensionM = "Medium tension",
+            tensionH = "High tension", woolB = "Wool B",
+            "tensionM:woolB" = "Medium × Wool B", "tensionH:woolB" = "High × Wool B"),
+          title = "Warp breaks, Poisson regression (log rate)")
+```
+
+**Try it.** Edit the call and press Run.
+
+```{webr}
+#| autorun: false
+fit <- fit_model(warpbreaks, formula = breaks ~ tension * wool, family = "count")
+tidy_model(fit)
+```
+
+`diagnose_model(fit_count)` checks for over-dispersion; see
+[Diagnostics](diagnostics.qmd).
+
+> _Placeholder: note when a frequentist fit is appropriate and report
+> `n_obs` / `n_miss` alongside estimates._
+
+## Uncertainty: simulation and the bootstrap
+
+A maximum likelihood fit gives point estimates $\hat\beta$ and their
+variance-covariance matrix $\hat V$ (`vcov(fit)`). Standard errors answer
+questions about single coefficients. Most quantities of interest, such as a
+predicted probability or a difference between two predictions, are nonlinear
+functions of several coefficients. Rather than derive their standard errors
+(the delta method), **simulate** them (King, Tomz & Wittenberg 2000; Gelman &
+Hill 2007, ch. 7):
+
+1. Draw $\tilde\beta^{(s)} \sim N(\hat\beta, \hat V)$, $s = 1, \dots, S$.
+2. Compute the quantity of interest from each draw.
+3. Summarize the $S$ results: the 2.5% and 97.5% quantiles give a 95% interval.
+
+`sim_coefs()` does step 1 and returns the draws, so steps 2 and 3 are
+ordinary R code. Row `.draw == 0` is $\hat\beta$ itself.
+
+```{r}
+#| echo: false
+tibble::tribble(
+  ~Function, ~`What it does`, ~`Key arguments`,
+  "vcov(fit), coef(fit)", "Estimated covariance matrix and coefficients (base R).", "",
+  "sim_coefs()", "Step 1: one row per draw of the coefficients; .draw 0 is the MLE.",
+  "ndraws; method = \"simulation\" (N(b, vcov)) or \"bootstrap\" (refit on resampled rows)",
+  "predict_at()", "Steps 1-3 for predicted outcomes at chosen values.",
+  "at; average = TRUE (sample average) or FALSE (typical case); ndraws; method; level",
+  "contrast_at()", "Steps 1-3 for the change in the outcome between two values of one variable.",
+  "treatment; values = c(from, to); at; average; ndraws; method; level",
+  "plogis(), quantile()", "Step 2 and 3 by hand: inverse logit of each draw; interval from the quantiles (base R).", "") |>
+  gt() |>
+  cols_width(Function ~ px(190)) |>
+  tab_style(cell_text(font = "monospace"), cells_body(columns = c(Function, `Key arguments`))) |>
+  opt_row_striping() |>
+  tab_options(table.font.size = px(14))
+```
+
+```{r}
+set.seed(682)
+sims <- sim_coefs(fit_vote, ndraws = 1000)
+sims
+
+# Simulated SEs reproduce the analytic ones
+dplyr::tibble(term = names(coef(fit_vote)),
+              analytic  = sqrt(diag(vcov(fit_vote))),
+              simulated = sapply(sims[-1, -1], sd))
+```
+
+Step 2, by hand: the probability that a college-educated Independent voted
+Republican, and the difference a degree makes among Independents.
+
+```{r}
+b <- sims[-1, ]
+p_coll   <- plogis(b$`(Intercept)` + b$`collegeCollege degree` + b$partyIndependent +
+                   b$`collegeCollege degree:partyIndependent`)
+p_nocoll <- plogis(b$`(Intercept)` + b$partyIndependent)
+
+rbind(`Pr(Rep | college, Independent)` = quantile(p_coll, c(0.025, 0.5, 0.975)),
+      `College effect, Independents`   = quantile(p_coll - p_nocoll, c(0.025, 0.5, 0.975)))
+```
+
+`predict_at()` and `contrast_at()` run the same three steps for any model and
+any grid of values. Here every covariate is in `at`, so the typical case is
+exactly the case computed by hand above:
+
+```{r}
+contrast_at(fit_vote, "college", c("No degree", "College degree"),
+            at = list(party = "Independent"), average = FALSE)
+```
+
+### The bootstrap
+
+Simulation leans on the normal approximation and on $\hat V$ being right.
+The **nonparametric bootstrap** drops both assumptions: resample the
+respondents with replacement, refit the model, and repeat (Efron & Tibshirani
+1993). The spread of the refitted estimates is the sampling distribution. The
+price is one refit per draw.
+
+```{r}
+set.seed(683)
+boot <- sim_coefs(fit_vote, ndraws = 500, method = "bootstrap")
+
+dplyr::bind_rows(Simulation = sims[-1, ], Bootstrap = boot[-1, ], .id = "method") |>
+  ggplot2::ggplot(ggplot2::aes(`collegeCollege degree:partyIndependent`, colour = method)) +
+  ggplot2::geom_density() +
+  ggplot2::labs(x = "College × Independent (logit)", y = NULL, colour = NULL) +
+  theme_vrm()
+```
+
+Every prediction function takes `method = "bootstrap"`:
+
+```{r}
+set.seed(684)
+dplyr::bind_rows(
+  Simulation = contrast_at(fit_vote, "college", c("No degree", "College degree"),
+                           at = list(party = c("Democrat", "Independent", "Republican"))),
+  Bootstrap  = contrast_at(fit_vote, "college", c("No degree", "College degree"),
+                           at = list(party = c("Democrat", "Independent", "Republican")),
+                           ndraws = 500, method = "bootstrap"),
+  .id = "method") |>
+  dplyr::select(method, party, estimate, lower, upper)
+```
+
+The two agree when the sample is large and the model is well behaved. When
+they disagree, believe neither blindly: look for sparse cells, separation, or
+influential observations (see [Diagnostics](diagnostics.qmd)). Two cautions:
+
+- The bootstrap above resamples respondents independently. Clustered or
+  weighted survey designs need a cluster or replicate-weight bootstrap
+  (for example the `survey` package).
+- Neither method fixes a misspecified model; both describe the sampling
+  variability of the model you fit.
+
+## From sample to population: a doubly robust estimate of τ
+
+Everything above treats the sample as the thing we have, and asks how much an
+estimate would vary across samples. Causal questions add a second problem.
+For respondent $i$ the effect of a treatment $D$ is $Y_i(1) - Y_i(0)$, but we
+only see one of the two potential outcomes (the fundamental problem of causal
+inference). The target is the population average treatment effect,
+
+$$\tau = E[Y(1) - Y(0)],$$
+
+and it is identified from observational data under three assumptions:
+
+- **Consistency**: the observed outcome is the potential outcome for the
+  treatment received, $Y = D\,Y(1) + (1 - D)\,Y(0)$.
+- **Conditional ignorability**: given covariates $X$, treatment is as good
+  as random, $\{Y(1), Y(0)\} \perp D \mid X$. No unmeasured confounders.
+- **Positivity**: every type of respondent could have been treated or not,
+  $0 < e(X) = \Pr(D = 1 \mid X) < 1$.
+
+Three estimators use the observed data to fill in the missing potential
+outcomes:
+
+| Estimator | Model it relies on | Estimate of $\tau$ |
+|---|---|---|
+| G-computation | Outcome, $\mu_d(X) = E[Y \mid D = d, X]$ | $\frac{1}{n}\sum_i \hat\mu_1(X_i) - \hat\mu_0(X_i)$ |
+| IPW | Propensity, $e(X)$ | $\frac{1}{n}\sum_i \frac{D_i Y_i}{\hat e(X_i)} - \frac{(1 - D_i) Y_i}{1 - \hat e(X_i)}$ |
+| AIPW (doubly robust) | Both | $\frac{1}{n}\sum_i \hat\psi_i$, with $\hat\psi_i$ below |
+
+$$\hat\psi_i = \hat\mu_1(X_i) - \hat\mu_0(X_i)
+  + \frac{D_i\,\{Y_i - \hat\mu_1(X_i)\}}{\hat e(X_i)}
+  - \frac{(1 - D_i)\,\{Y_i - \hat\mu_0(X_i)\}}{1 - \hat e(X_i)}$$
+
+G-computation is the "two worlds" calculation: predict for everyone as
+treated, then everyone as untreated, and average the difference. That is
+`contrast_at()` with `average = TRUE`. AIPW starts from the same predictions
+and adds an inverse-probability-weighted average of the residuals. If the
+outcome model is right, the residuals average to zero and the correction
+vanishes. If the propensity model is right, the correction removes the
+outcome model's bias. AIPW is consistent if **either** model is correctly
+specified (Robins, Rotnitzky & Zhao 1994; Bang & Robins 2005; Glynn & Quinn
+2010). The standard error comes from the same terms: $\text{sd}(\hat\psi) / \sqrt{n}$.
+
+### A population with a known τ
+
+To see whether an estimator recovers $\tau$, we need a population where
+$\tau$ is known. Take every 2008–2024 CES respondent with age and party
+identification as the population, and simulate two potential outcomes for
+each. The design mirrors the 2020 Western States Survey, where respondents
+chose when to answer: $D = 1$ means interviewed after the election result,
+and $Y$ is support for contesting the result. Older and more strongly
+partisan respondents are more likely both to answer late and to support
+contestation, so they confound the naive comparison. The effect of $D$
+shrinks with age.
+
+```{r}
+set.seed(2020)
+pop <- ces_sample |>
+  dplyr::select(age, party_id7) |>
+  tidyr::drop_na() |>
+  dplyr::mutate(
+    age_c    = (age - 50) / 10,
+    strength = abs(party_id7 - 4),                         # 0 = pure independent ... 3 = strong partisan
+    e        = plogis(-0.6 + 0.4 * age_c - 0.15 * age_c^2 + 0.35 * strength),
+    lin0     = -0.3 + 0.4 * age_c + 0.5 * strength,
+    y0       = rbinom(dplyr::n(), 1, plogis(lin0)),         # potential outcome, pre-election
+    y1       = rbinom(dplyr::n(), 1, plogis(lin0 + 0.6 - 0.25 * age_c)),  # post-election
+    post     = rbinom(dplyr::n(), 1, e),
+    y        = ifelse(post == 1, y1, y0))                   # only one is observed
+
+tau <- mean(pop$y1 - pop$y0)
+c(N = nrow(pop), tau = tau,
+  naive = mean(pop$y[pop$post == 1]) - mean(pop$y[pop$post == 0]),
+  min_e = min(pop$e), max_e = max(pop$e))
+```
+
+The naive difference is far from $\tau$ even in the full population: more
+data does not fix confounding. Propensities stay between about 0.03 and 0.67,
+so positivity holds.
+
+### One sample
+
+Draw a sample of 1,000 and estimate $\tau$ each way. With vrm, g-computation
+is `contrast_at()` and IPW is a weighted fit from `ps_weight()`:
+
+```{r}
+s <- dplyr::slice_sample(pop, n = 1000)
+
+fit_y <- fit_model(s, "y", treatment = "post", moderator = "age_c",
+                   controls = "strength", family = "binary", quiet = TRUE)
+contrast_at(fit_y, "post", c(0, 1))                         # g-computation
+
+ps <- ps_weight(s, "post", ~ age_c + I(age_c^2) + strength, methods = "glm")
+contrast_at(fit_model(ps$data, "y", treatment = "post", weights = "wts",
+                      family = "binary", quiet = TRUE), "post", c(0, 1))   # IPW
+```
+
+AIPW is a few lines on top of the two models:
+
+```{r}
+aipw <- function(s, out_f, ps_f) {
+  mu  <- glm(out_f, binomial, s)
+  e   <- glm(ps_f, binomial, s)$fitted.values
+  m1  <- predict(mu, transform(s, post = 1), type = "response")
+  m0  <- predict(mu, transform(s, post = 0), type = "response")
+  psi <- m1 - m0 + s$post * (s$y - m1) / e - (1 - s$post) * (s$y - m0) / (1 - e)
+  c(gcomp = mean(m1 - m0),
+    ipw   = mean(s$post * s$y / e) - mean((1 - s$post) * s$y / (1 - e)),
+    aipw  = mean(psi),
+    se    = sd(psi) / sqrt(nrow(s)))
+}
+
+right_y <- y ~ post * (age_c + strength)
+right_e <- post ~ age_c + I(age_c^2) + strength
+est <- aipw(s, right_y, right_e)
+est
+est["aipw"] + c(-1.96, 1.96) * est["se"]
+```
+
+The bootstrap gives the same interval by treating the sample as if it were
+the population and resampling from it:
+
+```{r}
+set.seed(1)
+boot_aipw <- replicate(500, aipw(dplyr::slice_sample(s, prop = 1, replace = TRUE),
+                                 right_y, right_e)["aipw"])
+quantile(boot_aipw, c(0.025, 0.975))
+```
+
+### Many samples: the double robustness
+
+Now do what the bootstrap imitates: draw 1,000 samples from the population.
+In each, fit the outcome and propensity models correctly or with a
+confounder left out, and compare each estimate with the true $\tau$.
+
+```{r}
+wrong_y <- y ~ post + age_c          # omits partisan strength
+wrong_e <- post ~ age_c              # omits strength and the curve in age
+
+set.seed(2024)
+reps <- purrr::map_dfr(1:1000, function(r) {
+  s  <- dplyr::slice_sample(pop, n = 1000)
+  yw <- aipw(s, wrong_y, right_e)
+  ew <- aipw(s, right_y, wrong_e)
+  bb <- aipw(s, right_y, right_e)
+  tibble::tibble(
+    `Difference in means`                 = mean(s$y[s$post == 1]) - mean(s$y[s$post == 0]),
+    `G-computation, outcome wrong`        = yw["gcomp"],
+    `IPW, propensity right`               = yw["ipw"],
+    `AIPW, outcome wrong`                 = yw["aipw"],
+    `AIPW, propensity wrong`              = ew["aipw"],
+    `AIPW, both wrong`                    = aipw(s, wrong_y, wrong_e)["aipw"],
+    `AIPW, both right`                    = bb["aipw"],
+    covered = abs(bb["aipw"] - tau) < 1.96 * bb["se"])
+})
+
+reps |>
+  tidyr::pivot_longer(-covered, names_to = "estimator") |>
+  dplyr::mutate(estimator = forcats::fct_inorder(estimator)) |>
+  dplyr::group_by(estimator) |>
+  dplyr::summarise(bias = mean(value) - tau, sd = sd(value),
+                   rmse = sqrt(mean((value - tau)^2))) |>
+  gt() |>
+  fmt_number(-estimator, decimals = 3) |>
+  cols_label(estimator = "", bias = "Bias", sd = "SD", rmse = "RMSE")
+```
+
+```{r}
+#| fig-height: 4.5
+reps |>
+  tidyr::pivot_longer(-covered, names_to = "estimator") |>
+  dplyr::mutate(estimator = forcats::fct_rev(forcats::fct_inorder(estimator))) |>
+  ggplot2::ggplot(ggplot2::aes(value, estimator)) +
+  ggplot2::geom_boxplot(outlier.alpha = 0.2) +
+  ggplot2::geom_vline(xintercept = tau, linetype = "dashed") +
+  ggplot2::labs(x = "Estimate of τ across 1,000 samples (dashed line: true τ)", y = NULL) +
+  theme_vrm()
+```
+
+**How to read it:**
+
+- The difference in means is precise and wrong, centered far from $\tau$.
+- G-computation with the wrong outcome model removes only part of the bias.
+- AIPW is centered on $\tau$ when either model is right, and biased when
+  both are wrong. "Doubly robust" means two chances to get one model right,
+  not protection against getting both wrong (Kang & Schafer 2007).
+- The AIPW interval covers $\tau$ in `r scales::percent(mean(reps$covered), 0.1)` of
+  samples, near the nominal 95%.
+- The estimators that should work miss $\tau$ by about half a point. That
+  gap is noise from simulating the population once (treatment and potential
+  outcomes were drawn a single time), and its sign changes with the seed.
+
+No estimator here can detect a violation of ignorability. In the Western
+States design, conditioning on attitudes measured *after* the election,
+such as institutional trust, would adjust for a consequence of the treatment
+rather than a confounder. That is post-treatment bias, and double robustness
+does not protect against it.
+
+## References
+
+- Bang, H., & Robins, J. M. (2005). Doubly robust estimation in missing data
+  and causal inference models. *Biometrics*, 61(4), 962–973.
+  <https://doi.org/10.1111/j.1541-0420.2005.00377.x>
+- Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*.
+  Chapman & Hall.
+- Gelman, A., & Hill, J. (2007). *Data Analysis Using Regression and
+  Multilevel/Hierarchical Models*. Cambridge University Press.
+- Glynn, A. N., & Quinn, K. M. (2010). An introduction to the augmented
+  inverse propensity weighted estimator. *Political Analysis*, 18(1), 36–56.
+  <https://doi.org/10.1093/pan/mpp036>
+- Kang, J. D. Y., & Schafer, J. L. (2007). Demystifying double robustness: A
+  comparison of alternative strategies for estimating a population mean from
+  incomplete data. *Statistical Science*, 22(4), 523–539.
+  <https://doi.org/10.1214/07-STS227>
+- King, G., Tomz, M., & Wittenberg, J. (2000). Making the most of statistical
+  analyses: Improving interpretation and presentation. *American Journal of
+  Political Science*, 44(2), 347–361. <https://doi.org/10.2307/2669316>
+- Long, J. S. (1997). *Regression Models for Categorical and Limited
+  Dependent Variables*. Sage.
+- McCullagh, P. (1980). Regression models for ordinal data. *Journal of the
+  Royal Statistical Society: Series B*, 42(2), 109–142.
+- Nelder, J. A., & Wedderburn, R. W. M. (1972). Generalized linear models.
+  *Journal of the Royal Statistical Society: Series A*, 135(3), 370–384.
+  <https://doi.org/10.2307/2344614>
+- R Core Team. *R: A language and environment for statistical computing*.
+  R Foundation for Statistical Computing. Run `citation()` for the version you use.
+- Robins, J. M., Rotnitzky, A., & Zhao, L. P. (1994). Estimation of regression
+  coefficients when some regressors are not always observed. *Journal of the
+  American Statistical Association*, 89(427), 846–866.
+  <https://doi.org/10.1080/01621459.1994.10476818>
+- Venables, W. N., & Ripley, B. D. (2002). *Modern Applied Statistics with S*
+  (4th ed.). Springer. <https://doi.org/10.1007/978-0-387-21706-2>

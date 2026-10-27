@@ -46,6 +46,11 @@ and applies direction correction: if the individual was actually in the treatmen
 condition (original value = 1), the effect is negated to reflect the counterfactual
 direction.
 }
+\section{Deprecated}{
+
+Use \code{\link[=contrast_at]{contrast_at()}} instead.
+}
+
 \examples{
 \dontrun{
 # Get individual effects with grouping

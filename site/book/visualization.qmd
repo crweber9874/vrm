@@ -1,20 +1,305 @@
 # Visualization
 
 > _Placeholder: a sentence on the plotting philosophy (publication-ready,
-> ggplot2-based, consistent theming via `mytheme()`)._
+> ggplot2-based, consistent theming via `theme_vrm()`)._
 
-## Plot functions
+Every plot takes the output of one earlier step (`predict_at()`,
+`contrast_at()`, a fitted model, or the data) and picks sensible defaults.
+To change a default, pass a column name (`x`, `color`, `facet`) or a label
+(`labs = list(y = "...")`). Every plot returns a ggplot, so `+` works, and
+`plot_interactive()` turns any of them into a plotly widget. Captions carry
+`n_obs` and `n_miss`.
 
-| Function | Description |
-|---|---|
-| `plotSunflower()` / `plotConnectedSunflower()` | Sunflower scatter plots |
-| `gg_posterior_ridges()` | Ridgeline plots of posterior draws |
-| `plotMarginalEffects()` / `plot_marginal_effects()` | Marginal-effect panels |
-| `plotDots()` | Forest / dot plots |
+| Question | Function | Input |
+|---|---|---|
+| What does the model predict? | `plot_predictions()`, `plot_sunflower()` | `predict_at()` |
+| How are responses split across categories? | `plot_categories()` | `predict_at()` (ordinal/nominal) |
+| How large is the effect, and where? | `plot_contrasts()` | `contrast_at()` |
+| What does the uncertainty look like? | `plot_draws()` | `predict_at()`, `contrast_at()` |
+| Do results survive other specifications? | `plot_compare()`, `plot_spec_curve()` | models, `spec_curve()` |
+| What are the coefficients? | `gg_coef()` | `fit_model()` |
+| How do units change over waves? | `plot_trajectories()` | long panel data |
+| What do the cross-lagged paths say? | `plot_panel_sem()` | `fit_panel_sem()` |
+| What is missing? | `plot_missing()` | data |
+| Hover, zoom, filter | `plot_interactive()` | any plot above |
 
-```r
-gg_posterior_ridges(fit, var = "x")
+```{r}
+#| message: false
+#| code-fold: true
+#| code-summary: "Data: the 2020 CES (same recodes as Getting started)"
+library(vrm)
+ces <- ces_sample |>
+  dplyr::filter(year == 2020) |>
+  dplyr::mutate(
+    approval = factor(appr_pres, 1:4, c("Strongly disapprove", "Somewhat disapprove",
+                                        "Somewhat approve", "Strongly approve"),
+                      ordered = TRUE),
+    party   = cut(party_id7, c(0, 3, 4, 7),
+                  labels = c("Democrat", "Independent", "Republican")),
+    college = factor(education >= "coll", c(FALSE, TRUE),
+                     c("No degree", "College degree")),
+    econ    = 6 - econ_retro) |>  # 1 = much worse ... 5 = much better
+  droplevels()                     # e.g. gender "other" is empty before 2022
+```
+
+```{r}
+fit <- fit_model(ces, outcome = "approval", treatment = "college",
+                 moderator = "party", controls = c("age", "gender", "race"),
+                 family = "ordinal", quiet = TRUE)
+pred <- predict_at(fit, at = list(party = c("Democrat", "Independent", "Republican"),
+                                  college = c("No degree", "College degree")))
+eff <- contrast_at(fit, "college", c("No degree", "College degree"),
+                   at = list(party = c("Democrat", "Independent", "Republican")))
+```
+
+The examples use the 2020 wave of `ces_sample`, a subsample of the
+Cumulative CES (Kuriwaki 2025; `?ces_sample`): approval of President Trump
+(`approval`, four ordered categories) by college degree (`college`) and
+party identification with leaners as partisans (`party`).
+
+## Predictions
+
+```{r}
+plot_predictions(pred)
+```
+
+**How to read it:** each point is the average predicted probability of a
+response, with a 95% interval. Compare points of the same color across
+panels, or across colors within a panel.
+
+```{r}
+#| message: false
+plot_sunflower(pred, x = "party", density = 400)
+```
+
+**How to read it:** the same estimates, each surrounded by one faint dot per
+respondent in that cell who gave that response. A tight interval over a small
+flower comes from the model's assumptions more than from the data in that
+cell. With thousands of respondents, raise `density` to pack the dots tighter.
+
+```{r}
+#| message: false
+plot_sunflower(pred, style = "lollipop", flip = TRUE, density = 400)
+```
+
+### Response categories
+
+```{r}
+plot_categories(pred)
+```
+
+**How to read it:** each bar is one cell, split into predicted shares that
+sum to 100%. Movement between segments shows which responses gain and which
+lose. The bars show no uncertainty; check it with `plot_predictions()` or
+`plot_draws()` before interpreting a shift.
+
+```{r}
+plot_categories(pred, type = "dodged")
+```
+
+### Continuous predictors
+
+```{r}
+# Approval (1-4, treated as interval) on economic perceptions x 7-point party ID
+fit_lin <- fit_model(ces, "appr_pres", treatment = "econ", moderator = "party_id7",
+                     quiet = TRUE)
+plot_predictions(predict_at(fit_lin, at = list(party_id7 = 1:7, econ = c(1, 5))),
+                 labs = list(x = "Party ID (1 = Strong Democrat, 7 = Strong Republican)",
+                             y = "Predicted approval (1-4)",
+                             colour = "Economy (1 = much worse, 5 = much better)"))
+```
+
+**How to read it:** a line with a ribbon replaces points when `x` is numeric
+with more than five values. Where the ribbons overlap, the data cannot
+separate the groups at that party ID. Few strong Democrats said the economy
+was much better (21 of 1,503; `table(ces$party_id7, ces$econ)`), so the left
+end of the `econ = 5` line rests mostly on the linear interaction, not on
+data. The right end of that line passes 4, the top of the scale: a linear model
+for a bounded, ordered outcome can predict impossible values, which the
+ordinal model above cannot.
+
+## Effects
+
+```{r}
+plot_contrasts(eff)
+```
+
+**How to read it:** the change in each response probability when `college`
+moves from No degree to College degree, holding everything else at observed
+values. The
+dashed line is no effect. The shifts sum to zero within each panel, because
+probability that leaves one category goes to another.
+
+### Effects across a continuous moderator
+
+```{r}
+plot_contrasts(contrast_at(fit_lin, "econ", c(1, 5), at = list(party_id7 = seq(1, 7, 0.25))))
+```
+
+**How to read it:** the difference in predicted approval between someone who
+says the economy got much better and someone who says it got much worse, at
+each point of party ID.
+The effect is distinguishable from zero only where the ribbon excludes the
+dashed line. These are pointwise intervals; reading the crossing point as a
+threshold involves many comparisons (Esarey & Sumner 2018).
+
+## Uncertainty
+
+```{r}
+plot_draws(eff)
+```
+
+**How to read it:** the whole distribution of draws behind each estimate. The
+thick bar is the 66% interval, the thin bar the 95% interval. `Pr(> 0)` is the
+share of draws above zero. With `engine = "bayes"` it is a posterior
+probability; with `engine = "ml"` it describes the simulated sampling
+distribution and is not a p-value.
+
+```{r}
+plot_draws(contrast_at(fit_lin, "econ", c(1, 5), at = list(party_id7 = c(1, 7))),
+           type = "density")
+```
+
+## Robustness
+
+```{r}
+plot_compare(list(
+  `Bivariate`        = fit_model(ces, "appr_pres", treatment = "econ", quiet = TRUE),
+  `+ party`          = fit_model(ces, "appr_pres", treatment = "econ",
+                                 controls = "party_id7", quiet = TRUE),
+  `+ party, ideology, income` = fit_model(ces, "appr_pres", treatment = "econ",
+                                 controls = c("party_id7", "ideology5", "faminc"), quiet = TRUE)
+), terms = c("econ", "party_id7"))
+```
+
+**How to read it:** one color per model. The legend gives each model's
+`n_obs`. If the samples differ, a change in the estimate mixes the effect of
+the new controls with the effect of the new sample. Here they do: adding
+`faminc` drops the respondents who refused the income question. For logit, probit and
+ordinal models, compare `contrast_at()` results instead of coefficients,
+because the coefficients are not on a common scale.
+
+```{r}
+sc <- spec_curve(ces, "appr_pres", treatment = "econ", values = c(1, 5),
+                 controls = c("party_id7", "ideology5", "age", "faminc"))
+plot_spec_curve(sc)
+```
+
+**How to read it:** every combination of controls, ranked by estimate. The
+grid below shows which controls each specification includes. A narrow curve
+means the choice of controls does not matter much (Simonsohn, Simmons &
+Nelson 2020).
+
+```{r}
+gg_coef(fit_lin)
+```
+
+## Panel data
+
+```{r}
+set.seed(1)
+wide <- data.frame(id = 1:300, group = rep(c("A", "B"), 150))
+for (t in 1:4) wide[[paste0("trust_", t)]] <- rnorm(300, 0.2 * t * (wide$group == "B"))
+long <- panel_longer(wide, cols = trust_1:trust_4, id = "id")
+plot_trajectories(long, "trust", group = "group")
+```
+
+**How to read it:** grey lines are 50 randomly drawn units; colored lines
+are wave means with 95% intervals. Large individual movement around a flat
+mean is change that the aggregate hides. Simulated data.
+
+```{r}
+#| warning: false
+sim_wide <- function(n = 800, nt = 4) {
+  ri_x <- rnorm(n); ri_y <- 0.3 * ri_x + rnorm(n)
+  wx <- wy <- matrix(0, n, nt)
+  wx[, 1] <- rnorm(n); wy[, 1] <- rnorm(n)
+  for (t in 2:nt) {
+    wx[, t] <- 0.4 * wx[, t - 1] + rnorm(n, sd = 0.8)
+    wy[, t] <- 0.4 * wy[, t - 1] + 0.25 * wx[, t - 1] + rnorm(n, sd = 0.8)
+  }
+  setNames(data.frame(ri_x + wx, ri_y + wy), c(paste0("x_", 1:nt), paste0("y_", 1:nt)))
+}
+sem <- fit_panel_sem(sim_wide(), vars = c("x", "y"), waves = 1:4)
+plot_panel_sem(sem)
+```
+
+**How to read it:** within-person paths from an RI-CLPM, one color per wave.
+The data were simulated with `x → y` = 0.25 and `y → x` = 0, so the plot
+should recover a positive `x → y` path and a `y → x` path near zero. If the
+estimates are similar across waves, try `constrain = "lagged"`.
+
+## Data
+
+```{r}
+plot_missing(ces, vars = c("appr_pres", "econ", "party_id7", "ideology5",
+                           "faminc", "vote_pres", "age"))
+```
+
+**How to read it:** each row is an observation and dark cells are missing.
+`fit_model()` drops every row with a dark cell on a model variable, so a
+model using `faminc` and `ideology5` loses the rows missing either one.
+`vote_pres` is missing by design for non-voters and respondents without a
+post-election interview (`?ces_sample`).
+
+## Interactive plots
+
+Wrap any plot in `plot_interactive()`. Hover to read exact estimates and
+intervals, drag to zoom, double-click to reset, and click a legend entry to
+hide that group.
+
+```{r}
+plot_interactive(plot_predictions(pred))
+```
+
+```{r}
+plot_interactive(plot_contrasts(contrast_at(fit_lin, "econ", c(1, 5),
+                                            at = list(party_id7 = seq(1, 7, 0.25)))))
+```
+
+```{r}
+#| message: false
+plot_interactive(plot_sunflower(pred, x = "party", density = 400))
+```
+
+```{r}
+plot_interactive(plot_categories(pred))
+```
+
+```{r}
+plot_interactive(plot_trajectories(long, "trust", group = "group"))
+```
+
+plotly cannot draw `ggdist` layers or `patchwork` layouts. Use
+`plot_draws(type = "density")`, and pass `plot_spec_curve()` panels one at a
+time.
+
+```{r}
+plot_interactive(plot_draws(eff, type = "density"))
+```
+
+## Customizing
+
+Every function returns a ggplot, so standard ggplot2 code applies:
+
+```{r}
+plot_predictions(pred, x = "party", color = ".category", facet = "college",
+                 labs = list(y = "Pr(response)", colour = "Trump approval")) +
+  ggplot2::scale_colour_brewer(palette = "Dark2") +
+  theme_vrm(base_size = 13, legend_position = "right")
 ```
 
 > _Placeholder: show one figure and describe how to customize it (theme,
 > palette, facets)._
+
+## References
+
+- Esarey, J., & Sumner, J. L. (2018). Marginal effects in interaction models:
+  Determining and controlling the false positive rate. *Comparative Political
+  Studies*, 51(9), 1144–1176.
+- Hamaker, E. L., Kuiper, R. M., & Grasman, R. P. P. P. (2015). A critique of
+  the cross-lagged panel model. *Psychological Methods*, 20(1), 102–116.
+- Kuriwaki, S. (2025). Cumulative CES Common Content (2006–2024), V11. Harvard
+  Dataverse. <https://doi.org/10.7910/DVN/II2DB6>
+- Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve
+  analysis. *Nature Human Behaviour*, 4, 1208–1214.

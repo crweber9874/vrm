@@ -30,3 +30,8 @@ A data frame with summary statistics
 \description{
 Generate Predicted Probabilities with Uncertainty from Logistic Regression
 }
+\section{Deprecated}{
+
+Use \code{\link[=predict_at]{predict_at()}} instead.
+}
+

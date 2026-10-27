@@ -136,8 +136,11 @@ default_model_lookup <- function() {
 #' @param model A \code{brmsfit} object.
 #' @return A tibble with columns \code{term}, \code{estimate}, \code{std.error},
 #'   \code{conf.low}, \code{conf.high}.
+#' @section Deprecated:
+#' Use [tidy_model()] instead.
 #' @export
 tidy_fixed_effects <- function(model) {
+  .Deprecated("tidy_model", package = "vrm")
   fx <- brms::fixef(model, robust = FALSE)
   tibble::tibble(
     term = rownames(fx),
@@ -176,7 +179,7 @@ brms_regression_table <- function(model_list,
     lvls <- level_lookup[[meta$item]]
     if (is.null(lvls)) lvls <- character()
 
-    tidy_fixed_effects(model_list[[nm]]) %>%
+    .quiet_deprecated(tidy_fixed_effects(model_list[[nm]])) %>%
       dplyr::mutate(
         term_clean = clean_term_name(.data$term),
         category_idx = as.integer(stringr::str_match(.data$term, "mu(\\d+)_")[, 2]),

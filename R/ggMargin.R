@@ -23,7 +23,7 @@
 #' @param ... Additional arguments passed to `ggplot2::theme()` for further customization of plot elements.
 #' @export
 
-ggMargins_categories <- function(data = plot_dat,
+ggMargins_categories <- function(data,
                                   size_x = 10,
                                   size_title = 12,
                                   title = "Marginal Effect",
@@ -36,6 +36,7 @@ ggMargins_categories <- function(data = plot_dat,
                                   point_color_values = c("#E63946", "#457B9D"),
                                   point_distance = 0.5,
                                   ...) {
+  .Deprecated("plot_contrasts", package = "vrm")
 
   if (!(".category" %in% names(data))) {
     warning("This function is only for cumulative and categorical models and requires a '.category' column in the input data.")
