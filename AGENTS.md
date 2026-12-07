@@ -32,3 +32,11 @@ Read by Claude Code (via CLAUDE.md) and Github Copilot
 - Don't commit secrets or build output (`site/_site/`). Nothing is pushed without the user's say-so; prefer a branch + pull request.
 - Write human readable code that is concise, with useful but minimal comments.
 - Focus is to combine years of research and human generated code, and to build out transparent, readable functions.
+
+## Writing firewall
+Prose in `README.md`, `site/*.qmd` and `site/book/*.qmd` is human-written. No AI-generated narrative goes into it.
+- Requested wording, edits, summaries or drafts stay in the chat. The author copies what they want.
+- Allowed in those files: code chunks, chunk options, cross-references, YAML/`_quarto.yml`, and render fixes that change no words. State each change.
+- Generated files (`man/`, `site/reference.qmd`) and roxygen `@title`/`@description`/`@param`/`@return` are not prose under this rule; keep them terse and technical.
+- Basic descriptive fill-ins only on request (e.g. "n_obs for this model is ()") → the number, in chat, with its source.
+- Never interpret or characterize results unless asked. Flag any AI-written text.

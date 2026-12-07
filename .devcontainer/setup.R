@@ -1,0 +1,6 @@
+options(Ncpus = 4L)
+install.packages(c("pak", "languageserver"))
+pak::local_install_dev_deps(dependencies = TRUE, upgrade = FALSE)
+pak::pak(c("devtools", "roxygen2"))
+devtools::install(upgrade = "never", quick = TRUE)
+message("vrm installed. Try: library(vrm); ?ces_sample")
